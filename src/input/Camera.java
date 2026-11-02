@@ -1,3 +1,5 @@
+package input;
+
 import gmaths.*;
 import java.awt.event.*;
 import com.jogamp.opengl.awt.GLCanvas;
@@ -7,7 +9,7 @@ public class Camera {
     public enum CameraType {X, Z};
     public enum Movement {NO_MOVEMENT, FORWARD, BACK, LEFT, RIGHT, UP, DOWN,
         FAST_FORWARD, FAST_BACK, FAST_LEFT, FAST_RIGHT, FAST_UP, FAST_DOWN};
-  
+
     public static final Vec3 DEFAULT_POSITION = new Vec3(0,0,25);
     public static final Vec3 DEFAULT_TARGET = new Vec3(0,0,0);
     public static final Vec3 DEFAULT_UP = new Vec3(0,1,0);
@@ -121,6 +123,10 @@ public class Camera {
         right.normalize();
         up = Vec3.crossProduct(right, front);
         up.normalize();
+    }
+
+    public float getMouseSensitivity() {
+        return MOUSE_SPEED;
     }
     
 }
