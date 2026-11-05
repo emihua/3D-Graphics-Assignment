@@ -8,6 +8,10 @@ out vec4 fragColor;
 
 uniform vec3 viewPos;
 
+uniform sampler2D diffuse_texture;
+uniform sampler2D specular_texture;
+uniform sampler2D emission_texture;
+
 struct Light {
   vec3 position;
   vec3 ambient;
@@ -30,9 +34,13 @@ void main() {
   vec3 viewDir = normalize(viewPos - aPos);
   vec3 reflectDir = reflect(-lightDir, norm);
 
+  vec3 texDiffuse  = texture(diffuse_texture,  aTexCoord).rgb;
+  vec3 texSpecular = texture(specular_texture, aTexCoord).rgb;
+  vec3 texEmission = texture(emission_texture, aTexCoord).rgb;
+
   vec3 ambient = light.ambient * material.ambient;
   vec3 diffuse = light.diffuse * max(dot(norm, lightDir), 0.0) * material.diffuse;
   vec3 specular = light.specular * pow(max(dot(viewDir, reflectDir), 0.0), material.shininess) * material.specular;
 
-  fragColor = vec4(ambient + diffuse + specular, 1.0);
+  fragColor = vec4(ambient + diffuse + specular + texEmission, 1.0);
 }

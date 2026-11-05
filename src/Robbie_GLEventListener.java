@@ -62,8 +62,10 @@ public class Robbie_GLEventListener implements GLEventListener {
     // THE SCENE
     //------------------------------
     
-    private Model floor, leftWall, backWall, rightWall, cube, sphere;
+    private Model floor, leftWall, backWall, rightWall;
     private Light light;
+
+    private TextureLibrary textures;
 
     private static final float ROOM_WIDTH = 120f;
     private static final float ROOM_DEPTH = 30f;
@@ -71,20 +73,18 @@ public class Robbie_GLEventListener implements GLEventListener {
     private static final float THICKNESS = 0.5f;
 
     public void render(GL3 gl) {
-    gl.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT);
+        gl.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT);
         light.render(gl);
         floor.render(gl);
         leftWall.render(gl);
         backWall.render(gl);
         rightWall.render(gl);
-        //cube.render(gl);
-        //sphere.render(gl);
     }
 
-    //private TextureLibrary textureLib;
-
     public void initialise(GL3 gl) {
-        //textureLib = new TextureLibrary(gl);
+        textures = new TextureLibrary();
+        textures.add(gl, "floor", "assets/textures/temp.jpg");
+        
         light = new Light(gl, camera);
         floor = makeFloor(gl);
         leftWall = makeLeftWall(gl);
@@ -95,11 +95,26 @@ public class Robbie_GLEventListener implements GLEventListener {
     // Helper method to create a cube.
     private Model makeCube(GL3 gl, String name, Vec3 colour, Mat4 modelMatrix) {
         Mesh mesh = new Mesh(gl, Cube.vertices, Cube.indices);
-        Shader shader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_cube_01.txt");
+        Shader shader = new Shader(
+            gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_cube_01.txt");
         Material material = new Material(
             colour, colour, new Vec3(0.2f, 0.2f, 0.2f), 32.0f);
         return new Model(name, mesh, modelMatrix, shader, material, new Renderer(), light, camera);
     }
+
+    // Helper method to create a cube with a texture.
+    private Model makeTexturedCube(GL3 gl, String name, Mat4 modelMatrix, Texture diffuse, Texture specular, Texture emission) {
+        Mesh mesh = new Mesh(gl, Cube.vertices, Cube.indices);
+        Shader shader = new Shader(
+            gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_standard_d.txt");
+        Material material = new Material(
+            new Vec3(1,1,1), new Vec3(1,1,1), new Vec3(0.3f,0.3f,0.3f), 32f);
+        material.setDiffuseMap(diffuse);
+        material.setSpecularMap(specular);
+        material.setEmissionMap(emission);
+        return new Model(
+            name, mesh, modelMatrix, shader, material, new Renderer(), light, camera);
+        }
 
     // Method to create a sphere
     private Model makeSphere(GL3 gl) {
@@ -117,7 +132,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         Mat4 m = Mat4.multiply(
         Mat4Transform.translate(0, -THICKNESS / 2, 0),
         Mat4Transform.scale(ROOM_WIDTH, THICKNESS, ROOM_DEPTH));
-        return makeCube(gl, "floor", new Vec3(0.6f, 0.5f, 0.4f), m);
+        return makeTexturedCube(gl, "floor", m, textures.get("floor"), null, null);
     }
 
     private Model makeLeftWall(GL3 gl) {
