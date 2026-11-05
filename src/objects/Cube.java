@@ -9,7 +9,6 @@ package objects;
  * Modifications by Emily (05/11/2025):
  * - Added comments for clarity of the vertex and index data for better visualisaiton. 
  * - No changes made to the actual vertex and index data.
- * 
  * @author Emily (comments only)
  * @version 1.0
  */
