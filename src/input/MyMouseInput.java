@@ -7,6 +7,10 @@ public class MyMouseInput extends MouseMotionAdapter{
     private Camera camera;
     private Point lastPoint = null;
 
+     // Leftover accumulation from mouse movement, so camera more smooth
+    private float accX = 0f;
+    private float accY = 0f;
+
     public MyMouseInput(Camera camera) {
         this.camera = camera;
     }
@@ -18,11 +22,22 @@ public class MyMouseInput extends MouseMotionAdapter{
 
     public void mouseDragged(MouseEvent e) {
         Point ms = e.getPoint();
-        float sensitivity = camera.getMouseSensitivity();
         if (lastPoint != null) {
-            int dx = (int) ((ms.x - lastPoint.x) * sensitivity);
-            int dy = (int) ((ms.y - lastPoint.y) * sensitivity);
-            camera.updateYawPitch(dx, -dy);
+            accX += (ms.x - lastPoint.x);
+            accY += (ms.y - lastPoint.y);
+
+            float degPerPixel = camera.getMouseSensitivity();
+            float radPerPixel = (float)Math.toRadians(degPerPixel);
+
+            float dYaw   = accX * radPerPixel;
+            float dPitch = accY * radPerPixel;
+            
+            // reset accumulated movement
+            accX = 0f;
+            accY = 0f;
+
+            camera.updateYawPitch(dYaw, -dPitch);
+
         }
         lastPoint = ms;
     }
