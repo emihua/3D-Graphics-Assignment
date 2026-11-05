@@ -1,8 +1,8 @@
 import gmaths.*;
 import input.*;
 import model.*;
-import room.Floor;
-import room.LeftWall;
+import objects.*;
+import objects.Sphere;
 
 import java.nio.*;
 import com.jogamp.common.nio.*;
@@ -61,16 +61,25 @@ public class Robbie_GLEventListener implements GLEventListener {
     //------------------------------
     // THE SCENE
     //------------------------------
+    
+    private Model floor, leftWall, backWall, rightWall, cube, sphere;
+    private Light light;
+
+    private static final float ROOM_WIDTH = 120f;
+    private static final float ROOM_DEPTH = 30f;
+    private static final float WALL_HEIGHT = 18f;
+    private static final float THICKNESS = 0.5f;
 
     public void render(GL3 gl) {
-        gl.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT);
+    gl.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT);
         light.render(gl);
         floor.render(gl);
         leftWall.render(gl);
+        backWall.render(gl);
+        rightWall.render(gl);
+        //cube.render(gl);
+        //sphere.render(gl);
     }
-    
-    private Model floor, leftWall; //, rightWall, backWall; // phone, window, tree, etc. to be added later
-    private Light light;
 
     //private TextureLibrary textureLib;
 
@@ -79,24 +88,57 @@ public class Robbie_GLEventListener implements GLEventListener {
         light = new Light(gl, camera);
         floor = makeFloor(gl);
         leftWall = makeLeftWall(gl);
+        backWall = makeBackWall(gl);
+        rightWall = makeRightWall(gl);
     }
 
+    // Helper method to create a cube.
+    private Model makeCube(GL3 gl, String name, Vec3 colour, Mat4 modelMatrix) {
+        Mesh mesh = new Mesh(gl, Cube.vertices, Cube.indices);
+        Shader shader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_cube_01.txt");
+        Material material = new Material(
+            colour, colour, new Vec3(0.2f, 0.2f, 0.2f), 32.0f);
+        return new Model(name, mesh, modelMatrix, shader, material, new Renderer(), light, camera);
+    }
+
+    // Method to create a sphere
+    private Model makeSphere(GL3 gl) {
+        Mesh mesh = new Mesh(gl, Sphere.vertices, Sphere.indices);
+        Shader shader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_cube_01.txt");
+        Vec3 colour = new Vec3(0.2f, 0.4f, 0.8f);
+        Material material = new Material(colour, colour, new Vec3(0.3f, 0.3f, 0.3f), 32.0f);
+        Mat4 m = Mat4.multiply(
+            Mat4Transform.translate(-3, 1, 2),
+            Mat4Transform.scale(2, 2, 2));
+        return new Model("sphere", mesh, m, shader, material, new Renderer(), light, camera);
+    }
 
     private Model makeFloor(GL3 gl) {
-        Mesh mesh = new Mesh(gl, Floor.VERTICES, Floor.INDICES);
-        Shader shader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_cube_01.txt");
-        Material material = new Material(new Vec3(0.6f, 0.5f, 0.4f), new Vec3(0.6f, 0.5f, 0.4f),
-                                        new Vec3(0.2f, 0.2f, 0.2f), 32.0f);
-        return new Model("floor", mesh, new Mat4(1), shader, material, new Renderer(), light, camera);
+        Mat4 m = Mat4.multiply(
+        Mat4Transform.translate(0, -THICKNESS / 2, 0),
+        Mat4Transform.scale(ROOM_WIDTH, THICKNESS, ROOM_DEPTH));
+        return makeCube(gl, "floor", new Vec3(0.6f, 0.5f, 0.4f), m);
     }
 
     private Model makeLeftWall(GL3 gl) {
-        Mesh mesh = new Mesh(gl, LeftWall.VERTICES, LeftWall.INDICES);
-        Shader shader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_cube_01.txt");
-        Material material = new Material(new Vec3(0.8f, 0.8f, 0.8f), new Vec3(0.8f, 0.8f, 0.8f),
-                                        new Vec3(0.2f, 0.2f, 0.2f), 32.0f);
-        Mat4 modelMatrix = Mat4Transform.translate(-Floor.WIDTH / 2, 0, 0); // adjust once you see it
-        return new Model("leftWall", mesh, modelMatrix, shader, material, new Renderer(), light, camera);
+        Mat4 m = Mat4.multiply(
+        Mat4Transform.translate(-ROOM_WIDTH / 2, WALL_HEIGHT / 2, 0),
+        Mat4Transform.scale(THICKNESS, WALL_HEIGHT, ROOM_DEPTH));
+        return makeCube(gl, "leftWall", new Vec3(0.8f, 0.8f, 0.8f), m);
+    }
+
+    private Model makeBackWall(GL3 gl) {
+        Mat4 m = Mat4.multiply(
+        Mat4Transform.translate(0, WALL_HEIGHT / 2, -ROOM_DEPTH / 2),
+        Mat4Transform.scale(ROOM_WIDTH, WALL_HEIGHT, THICKNESS));
+        return makeCube(gl, "backWall", new Vec3(0.8f, 0.8f, 0.8f), m);
+    }
+
+    private Model makeRightWall(GL3 gl) {
+        Mat4 m = Mat4.multiply(
+        Mat4Transform.translate(ROOM_WIDTH / 2, WALL_HEIGHT / 2, 0),
+        Mat4Transform.scale(THICKNESS, WALL_HEIGHT, ROOM_DEPTH));
+        return makeCube(gl, "rightWall", new Vec3(0.8f, 0.8f, 0.8f), m);
     }
 
     //time

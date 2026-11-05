@@ -18,7 +18,7 @@ public class Camera {
     public final float PITCH = 0f;
     public final float KEYBOARD_SPEED = 0.2f;
     public final float FAST_KEYBOARD_SPEED = 1f;
-    public final float MOUSE_SPEED = 1.0f;
+    public final float MOUSE_SPEED = 0.25f;
   
     private Vec3 position;
     private Vec3 target;
