@@ -98,8 +98,8 @@ public final class Phone {
         Shader shader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_screen.txt");
         Material material = new Material(new Vec3(1, 1, 1), new Vec3(1, 1, 1), new Vec3(0.3f, 0.3f, 0.3f), 32f);
         
-        material.setDiffuseMap(textures.get("temp"));
-        material.setEmissionMap(textures.get("temp"));
+        material.setDiffuseMap(textures.get("screen"));
+        material.setEmissionMap(textures.get("screen"));
 
         return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
     }

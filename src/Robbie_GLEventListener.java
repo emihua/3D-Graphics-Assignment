@@ -86,6 +86,7 @@ public class Robbie_GLEventListener implements GLEventListener {
     public void initialise(GL3 gl) {
         textures = new TextureLibrary();
         textures.add(gl, "temp", "assets/textures/temp.jpg");
+        textures.add(gl, "screen", "assets/textures/screen1.png");
         
         light = new Light(gl, camera);
         floor = makeFloor(gl);
