@@ -1,5 +1,5 @@
+package model;
 import java.io.File;
-import java.io.FileInputStream;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -10,7 +10,7 @@ import com.jogamp.opengl.util.texture.*;
  * This class stores texture data for use in OpenGL rendering.
  * 
  * Source: The contents of this class are directly from the lab materials provided by Dr Steve Maddock. 
- * This data is not my own work.
+ * This code is not my own work.
  * 
  * @version 1.0
  */

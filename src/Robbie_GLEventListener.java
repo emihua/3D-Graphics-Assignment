@@ -63,11 +63,12 @@ public class Robbie_GLEventListener implements GLEventListener {
     //------------------------------
     
     private Model floor, leftWall, backWall, rightWall;
+    private Phone phone;
     private Light light;
 
     private TextureLibrary textures;
 
-    private static final float ROOM_WIDTH = 120f;
+    private static final float ROOM_WIDTH = 75f;
     private static final float ROOM_DEPTH = 30f;
     private static final float WALL_HEIGHT = 18f;
     private static final float THICKNESS = 0.5f;
@@ -79,17 +80,23 @@ public class Robbie_GLEventListener implements GLEventListener {
         leftWall.render(gl);
         backWall.render(gl);
         rightWall.render(gl);
+        phone.render(gl);
     }
 
     public void initialise(GL3 gl) {
         textures = new TextureLibrary();
-        textures.add(gl, "floor", "assets/textures/temp.jpg");
+        textures.add(gl, "temp", "assets/textures/temp.jpg");
         
         light = new Light(gl, camera);
         floor = makeFloor(gl);
         leftWall = makeLeftWall(gl);
         backWall = makeBackWall(gl);
         rightWall = makeRightWall(gl);
+
+        // Phone is in first room 
+        phone = new Phone(
+            gl, light, camera, textures, Mat4Transform.translate(-25f, 6.1f, -10f)
+        );
     }
 
     // Helper method to create a cube.
@@ -132,7 +139,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         Mat4 m = Mat4.multiply(
         Mat4Transform.translate(0, -THICKNESS / 2, 0),
         Mat4Transform.scale(ROOM_WIDTH, THICKNESS, ROOM_DEPTH));
-        return makeTexturedCube(gl, "floor", m, textures.get("floor"), null, null);
+        return makeTexturedCube(gl, "temp", m, textures.get("temp"), null, null);
     }
 
     private Model makeLeftWall(GL3 gl) {

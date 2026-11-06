@@ -1,0 +1,41 @@
+#version 330 core
+
+in vec3 aPos;
+in vec3 aNormal;
+in vec2 aTexCoord;
+
+out vec4 fragColor;
+
+uniform vec3 viewPos;
+
+uniform sampler2D diffuse_texture;
+uniform sampler2D emission_texture;
+
+struct Light {
+  vec3 position;
+  vec3 ambient;
+  vec3 diffuse;
+  vec3 specular;
+};
+uniform Light light;
+
+struct Material {
+  vec3 ambient;
+  vec3 diffuse;
+  vec3 specular;
+  float shininess;
+};
+uniform Material material;
+
+void main() {
+  vec3 norm = normalize(aNormal);
+  vec3 lightDir = normalize(light.position - aPos);
+
+  vec3 texDiffuse  = texture(diffuse_texture,  aTexCoord).rgb;
+  vec3 texEmission = texture(emission_texture, aTexCoord).rgb;
+
+  vec3 ambient = light.ambient * material.ambient * texDiffuse;
+  vec3 diffuse = light.diffuse * max(dot(norm, lightDir), 0.0) * material.diffuse * texDiffuse;
+
+  fragColor = vec4(ambient + diffuse + texEmission, 1.0);
+}
