@@ -13,12 +13,22 @@ import com.jogamp.opengl.util.glsl.*;
 
 import com.jogamp.opengl.util.texture.*;
 
+/**
+ * 
+ * Robbie_GLEventListener
+ * 
+ * Template copied from materials provided from tutorial. 
+ * Rest of the code is my own and will be labelled. 
+ * @author Emily Huang
+ * @version 1.0
+ */
+
 public class Robbie_GLEventListener implements GLEventListener {
     private Camera camera;
 
     public Robbie_GLEventListener(Camera camera) {
         this.camera = camera;
-        this.camera.setPosition(new Vec3(10,15,35)); // to be changed when scene is implemented. 
+        this.camera.setPosition(new Vec3(-20,15,25));
     }
 
     @Override
@@ -30,9 +40,9 @@ public class Robbie_GLEventListener implements GLEventListener {
         gl.glClearDepth(1.0f);
         gl.glEnable(GL.GL_DEPTH_TEST);
         gl.glDepthFunc(GL.GL_LESS);
-        gl.glFrontFace(GL.GL_CCW);    // default is 'CCW'
-        gl.glEnable(GL.GL_CULL_FACE); // default is 'not enabled'
-        gl.glCullFace(GL.GL_BACK);    // default is 'back', assuming CCW
+        gl.glFrontFace(GL.GL_CCW);
+        gl.glEnable(GL.GL_CULL_FACE);
+        gl.glCullFace(GL.GL_BACK); 
         initialise(gl);
         startTime = getSeconds();
     }
@@ -58,12 +68,11 @@ public class Robbie_GLEventListener implements GLEventListener {
     }
 
 
-    //------------------------------
-    // THE SCENE
-    //------------------------------
+    // SCENE: 
     
-    private Model floor, leftWall, backWall, rightWall;
+    private Model leftWall, backWall, rightWall;
     private Phone phone;
+    private Floor floor; 
     private Light light;
 
     private TextureLibrary textures;
@@ -87,16 +96,21 @@ public class Robbie_GLEventListener implements GLEventListener {
         textures = new TextureLibrary();
         textures.add(gl, "temp", "assets/textures/temp.jpg");
         textures.add(gl, "screen", "assets/textures/screen1.png");
+        textures.add(gl, "wood", "assets/textures/wood.png");
         
         light = new Light(gl, camera);
-        floor = makeFloor(gl);
         leftWall = makeLeftWall(gl);
         backWall = makeBackWall(gl);
         rightWall = makeRightWall(gl);
 
-        // Phone is in first room 
         phone = new Phone(
-            gl, light, camera, textures, Mat4Transform.translate(-25f, 6.1f, -10f)
+            gl, light, camera, textures,
+            Mat4Transform.translate(-25f, 6.1f, -10f)
+        );
+
+        floor = new Floor(
+            gl, light, camera, textures,
+             Mat4Transform.translate(-0,0,0)
         );
     }
 
@@ -166,7 +180,7 @@ public class Robbie_GLEventListener implements GLEventListener {
 
     //time
     private double startTime;
-  
+
     private double getSeconds() {
         return System.currentTimeMillis()/1000.0;
     }

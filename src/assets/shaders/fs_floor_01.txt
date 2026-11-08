@@ -1,0 +1,72 @@
+#version 330 core
+
+in vec3 aPos;
+in vec3 aNormal;
+in vec2 aTexCoord;
+
+out vec4 fragColor;
+
+uniform vec3 viewPos;
+uniform sampler2D diffuse_texture;
+
+struct Light {
+    vec3 position;
+    vec3 ambient;
+    vec3 diffuse;
+    vec3 specular;
+};
+uniform Light light;
+
+struct Material {
+    vec3 ambient;
+    vec3 diffuse;
+    vec3 specular;
+    float shininess;
+};
+uniform Material material;
+
+const float TILE_SIZE = 2.5;    
+// so it lines up              
+const vec2 FLOOR_ORIGIN = vec2(-37.5, -15.0);
+
+// random number
+float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+void main() {
+    vec2 uv = (aPos.xz - FLOOR_ORIGIN) / TILE_SIZE;
+
+    // current tile
+    vec2 tile = floor(uv);
+    vec2 f = fract(uv); 
+    vec2 dx = dFdx(uv);
+    vec2 dy = dFdy(uv);
+
+    // lattice design: every other tile is rotated 90deg
+    if (mod(tile.x + tile.y, 2.0) > 0.5) {
+        f  = vec2(f.y, 1.0 - f.x);
+        dx = vec2(dx.y, -dx.x);
+        dy = vec2(dy.y, -dy.x);
+    }
+
+    vec3 tex = textureGrad(diffuse_texture, f, dx, dy).rgb;
+
+    // tile variations
+    float r1 = hash(tile);
+    float r2 = hash(tile + 17.0);
+
+    tex *= 0.80 + 0.16 * r1;
+    vec3 cool = vec3(0.92, 0.90, 1.05);
+    vec3 warm = vec3(1.0, 0.9, 0.90);
+    tex *= mix(cool, warm, r2);                           
+    tex = clamp(tex, 0.0, 1.0);
+
+    vec3 norm = normalize(aNormal);
+    vec3 lightDir = normalize(light.position - aPos);
+
+    vec3 ambient = light.ambient * material.ambient * tex;
+    vec3 diffuse = light.diffuse * max(dot(norm, lightDir), 0.0) * material.diffuse * tex;
+
+    fragColor = vec4(ambient + diffuse, 1.0);
+}
