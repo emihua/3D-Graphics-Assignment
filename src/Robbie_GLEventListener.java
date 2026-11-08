@@ -69,7 +69,7 @@ public class Robbie_GLEventListener implements GLEventListener {
 
     // SCENE: 
     
-    private Model leftWall, backWall, rightWall;
+    private Model leftWall, backWall, rightWall, middleLeftL, middleLeftR, middleLeftT, middleRightL, middleRightR, middleRightTop;
     private Phone phone;
     private Floor floor; 
     private Light light;
@@ -81,6 +81,10 @@ public class Robbie_GLEventListener implements GLEventListener {
     private static final float WALL_HEIGHT = 18f;
     private static final float THICKNESS = 0.5f;
 
+    private static final float OPENING_WIDTH = 25f; 
+    private static final float OPENING_HEIGHT = 16.5f; 
+    private static final float DIVX = ROOM_WIDTH / 6;
+
     public void render(GL3 gl) {
         gl.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT);
         light.render(gl);
@@ -89,6 +93,12 @@ public class Robbie_GLEventListener implements GLEventListener {
         backWall.render(gl);
         rightWall.render(gl);
         phone.render(gl);
+        middleLeftL.render(gl);
+        middleLeftR.render(gl);
+        middleLeftT.render(gl);
+        middleRightL.render(gl);
+        middleRightR.render(gl);
+        middleRightTop.render(gl);
     }
 
     public void initialise(GL3 gl) {
@@ -96,6 +106,8 @@ public class Robbie_GLEventListener implements GLEventListener {
         textures.add(gl, "temp", "assets/textures/temp.jpg");
         textures.add(gl, "screen", "assets/textures/screen1.png");
         textures.add(gl, "wood", "assets/textures/wood.png");
+        textures.add(gl, "phone_back", "assets/textures/phone2.png");
+        textures.add(gl, "phone_front", "assets/textures/phone1.png");
         
         light = new Light(gl, camera);
         light.setPosition(new Vec3(0f, 23f, 5f));
@@ -104,9 +116,21 @@ public class Robbie_GLEventListener implements GLEventListener {
         backWall = makeBackWall(gl);
         rightWall = makeRightWall(gl);
 
+        float backZ = -ROOM_DEPTH / 2 + THICKNESS / 2;
+        float frontZ = ROOM_DEPTH / 2;                
+        float openBack = -OPENING_WIDTH / 2;
+        float openFront = OPENING_WIDTH / 2;
+
+        middleLeftL = makeDividerPiece(gl, "middleLeftL", -DIVX, backZ, openBack, 0, WALL_HEIGHT);
+        middleLeftR = makeDividerPiece(gl, "middleLeftR", -DIVX, openFront, frontZ, 0, WALL_HEIGHT);
+        middleLeftT = makeDividerPiece(gl, "middleLeftT", -DIVX, openBack, openFront, OPENING_HEIGHT, WALL_HEIGHT);
+        middleRightL = makeDividerPiece(gl, "middleRightL", DIVX, backZ, openBack, 0, WALL_HEIGHT);
+        middleRightR = makeDividerPiece(gl, "middleRightR", DIVX, openFront, frontZ, 0, WALL_HEIGHT);
+        middleRightTop = makeDividerPiece(gl, "middleRightTop", DIVX, openBack, openFront, OPENING_HEIGHT, WALL_HEIGHT);
+
         phone = new Phone(
             gl, light, camera, textures,
-            Mat4Transform.translate(-25f, 6.1f, -10f)
+            Mat4Transform.translate(-25f, 6.1f, -7.8f)
         );
 
         floor = new Floor(
@@ -125,20 +149,6 @@ public class Robbie_GLEventListener implements GLEventListener {
         return new Model(name, mesh, modelMatrix, shader, material, new Renderer(), light, camera);
     }
 
-    // Helper method to create a cube with a texture.
-    private Model makeTexturedCube(GL3 gl, String name, Mat4 modelMatrix, Texture diffuse, Texture specular, Texture emission) {
-        Mesh mesh = new Mesh(gl, Cube.vertices, Cube.indices);
-        Shader shader = new Shader(
-            gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_standard_d.txt");
-        Material material = new Material(
-            new Vec3(1,1,1), new Vec3(1,1,1), new Vec3(0.3f,0.3f,0.3f), 32f);
-        material.setDiffuseMap(diffuse);
-        material.setSpecularMap(specular);
-        material.setEmissionMap(emission);
-        return new Model(
-            name, mesh, modelMatrix, shader, material, new Renderer(), light, camera);
-        }
-
     // Method to create a sphere
     private Model makeSphere(GL3 gl) {
         Mesh mesh = new Mesh(gl, Sphere.vertices, Sphere.indices);
@@ -149,13 +159,6 @@ public class Robbie_GLEventListener implements GLEventListener {
             Mat4Transform.translate(-3, 1, 2),
             Mat4Transform.scale(2, 2, 2));
         return new Model("sphere", mesh, m, shader, material, new Renderer(), light, camera);
-    }
-
-    private Model makeFloor(GL3 gl) {
-        Mat4 m = Mat4.multiply(
-        Mat4Transform.translate(0, -THICKNESS / 2, 0),
-        Mat4Transform.scale(ROOM_WIDTH, THICKNESS, ROOM_DEPTH));
-        return makeTexturedCube(gl, "temp", m, textures.get("temp"), null, null);
     }
 
     private Model makeLeftWall(GL3 gl) {
@@ -177,6 +180,14 @@ public class Robbie_GLEventListener implements GLEventListener {
         Mat4Transform.translate(ROOM_WIDTH / 2, WALL_HEIGHT / 2, 0),
         Mat4Transform.scale(THICKNESS, WALL_HEIGHT, ROOM_DEPTH));
         return makeCube(gl, "rightWall", new Vec3(0.8f, 0.8f, 0.8f), m);
+    }
+
+    // make room dividers
+    private Model makeDividerPiece(GL3 gl, String name, float x, float zMin, float zMax, float yMin, float yMax) {
+        Mat4 m = Mat4.multiply(
+            Mat4Transform.translate(x, (yMin + yMax) / 2, (zMin + zMax) / 2),
+            Mat4Transform.scale(THICKNESS, yMax - yMin, zMax - zMin));
+        return makeCube(gl, name, new Vec3(0.8f, 0.8f, 0.8f), m);
     }
 
     //time
