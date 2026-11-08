@@ -8,7 +8,9 @@ Task:
 - Room 3 should have a spotlight and a spherical object with a face on it
 - A robot made up entirely of spheres should be animated to explore the various rooms in the museum
 
-To run from terminal:
-cd src
-jc Robbie.java
-j Robbie
+To run from terminal:  
+  cd src  
+  jc Robbie.java  
+  j Robbie  
+
+  All textures used have been digitally drawn by myself using procreate and aseprite.
