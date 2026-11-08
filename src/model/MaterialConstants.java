@@ -24,8 +24,9 @@ public class MaterialConstants {
     new Vec3(0,0,0.3f),new Vec3(0,0,1));
 
   public static final Material dullWhiteLightSource = new Material(
-    new Vec3(0.3f,0.3f,0.3f),new Vec3(0.7f,0.7f,0.7f),
-    new Vec3(1,1,1),32);
+    new Vec3(0.2f,0.2f,0.2f),
+    new Vec3(0.4f,0.4f,0.4f),
+    new Vec3(0.4f,0.4f,0.4f),20);
 
   public static final Material brightWhiteLightSource = new Material(
     new Vec3(1,1,1),new Vec3(1,1,1),

@@ -64,9 +64,12 @@ void main() {
 
     vec3 norm = normalize(aNormal);
     vec3 lightDir = normalize(light.position - aPos);
+    vec3 viewDir = normalize(viewPos - aPos);
+    vec3 reflectDir = reflect(-lightDir, norm);
 
     vec3 ambient = light.ambient * material.ambient * tex;
     vec3 diffuse = light.diffuse * max(dot(norm, lightDir), 0.0) * material.diffuse * tex;
+    vec3 specular = light.specular * pow(max(dot(viewDir, reflectDir), 0.0), material.shininess) * material.specular;
 
-    fragColor = vec4(ambient + diffuse, 1.0);
+    fragColor = vec4(ambient + diffuse + specular, 1.0);
 }

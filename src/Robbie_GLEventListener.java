@@ -2,7 +2,6 @@ import gmaths.*;
 import input.*;
 import model.*;
 import objects.*;
-import objects.Sphere;
 
 import java.nio.*;
 import com.jogamp.common.nio.*;
@@ -99,6 +98,8 @@ public class Robbie_GLEventListener implements GLEventListener {
         textures.add(gl, "wood", "assets/textures/wood.png");
         
         light = new Light(gl, camera);
+        light.setPosition(new Vec3(0f, 23f, 5f));
+
         leftWall = makeLeftWall(gl);
         backWall = makeBackWall(gl);
         rightWall = makeRightWall(gl);
@@ -110,7 +111,7 @@ public class Robbie_GLEventListener implements GLEventListener {
 
         floor = new Floor(
             gl, light, camera, textures,
-             Mat4Transform.translate(-0,0,0)
+             Mat4Transform.translate(0,0,0)
         );
     }
 

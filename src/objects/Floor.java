@@ -75,8 +75,8 @@ public final class Floor {
         Material material = new Material(
             new Vec3(1, 1, 1), 
             new Vec3(1, 1, 1), 
-            new Vec3(0.1f, 0.1f, 0.1f), 
-            16f
+            new Vec3(0.5f, 0.5f, 0.5f), 
+            50f
         );
         material.setDiffuseMap(diffuse);
         return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
