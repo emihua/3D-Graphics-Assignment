@@ -73,6 +73,7 @@ public class Robbie_GLEventListener implements GLEventListener {
     private Phone phone;
     private Floor floor; 
     private Light light;
+    private Outside outside;
 
     private TextureLibrary textures;
 
@@ -102,6 +103,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         backRight.render(gl);
         backBot.render(gl);
         phone.render(gl);
+        outside.render(gl);
     }
 
     public void initialise(GL3 gl) {
@@ -110,6 +112,11 @@ public class Robbie_GLEventListener implements GLEventListener {
         textures.add(gl, "screen", "assets/textures/screen1.png");
         textures.add(gl, "wood", "assets/textures/wood.png");
         textures.add(gl, "phone_front", "assets/textures/phone.png");
+        textures.add(gl, "out_back", "assets/textures/outback.png");
+        textures.add(gl, "out_left", "assets/textures/outleft.png");
+        textures.add(gl, "out_right", "assets/textures/outright.png");
+        textures.add(gl, "out_sky", "assets/textures/outsky.png");
+        textures.add(gl, "out_floor", "assets/textures/outfloor.png");
         
         light = new Light(gl, camera);
         light.setPosition(new Vec3(0f, 23f, 5f));
@@ -141,6 +148,12 @@ public class Robbie_GLEventListener implements GLEventListener {
         floor = new Floor(
             gl, light, camera, textures,
              Mat4Transform.translate(0,0,0)
+        );
+
+        outside = new Outside(
+            gl, light, camera, textures,
+            0f, WINDOW_BOTTOM, WINDOW_WIDTH, WINDOW_HEIGHT, 
+            -ROOM_DEPTH / 2 - THICKNESS / 2
         );
     }
 

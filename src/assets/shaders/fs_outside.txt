@@ -1,0 +1,17 @@
+#version 330 core
+
+in vec3 aPos;
+in vec3 aNormal;
+in vec2 aTexCoord;
+
+out vec4 fragColor;
+
+uniform sampler2D diffuse_texture;
+
+// 1.0 = texture exactly as drawn, below 1.0 dimmer, above 1.0 glows
+const float BRIGHTNESS = 0.9;
+
+void main() {
+  vec3 texColour = texture(diffuse_texture, aTexCoord).rgb;
+  fragColor = vec4(texColour * BRIGHTNESS, 1.0);
+}
