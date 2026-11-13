@@ -69,7 +69,7 @@ public class Robbie_GLEventListener implements GLEventListener {
 
     // SCENE: 
     
-    private Model leftWall, backWall, rightWall, middleLeftL, middleLeftR, middleLeftT, middleRightL, middleRightR, middleRightTop;
+    private Model leftWall, rightWall, backTop, backLeft, backRight, backBot;
     private Phone phone;
     private Floor floor; 
     private Light light;
@@ -81,17 +81,26 @@ public class Robbie_GLEventListener implements GLEventListener {
     private static final float WALL_HEIGHT = 25f;
     private static final float THICKNESS = 0.5f;
 
-    private static final float OPENING_WIDTH = 25f; 
-    private static final float OPENING_HEIGHT = 16.5f; 
-    private static final float DIVX = ROOM_WIDTH / 6;
+    private static final float WINDOW_WIDTH = 15f; 
+    private static final float WINDOW_HEIGHT = 19f;
+    private static final float WINDOW_BOTTOM = 3f;
+
+    float sideW = (ROOM_WIDTH - WINDOW_WIDTH) / 2f;              
+    float sideX = WINDOW_WIDTH / 2f + sideW / 2f;                  
+    float topH  = WALL_HEIGHT - WINDOW_BOTTOM - WINDOW_HEIGHT;      
+    float topY  = WINDOW_BOTTOM + WINDOW_HEIGHT + topH / 2f;        
+    float backZ = -ROOM_DEPTH / 2;
 
     public void render(GL3 gl) {
         gl.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT);
         light.render(gl);
         floor.render(gl);
         leftWall.render(gl);
-        backWall.render(gl);
         rightWall.render(gl);
+        backTop.render(gl);
+        backLeft.render(gl);
+        backRight.render(gl);
+        backBot.render(gl);
         phone.render(gl);
     }
 
@@ -105,9 +114,24 @@ public class Robbie_GLEventListener implements GLEventListener {
         light = new Light(gl, camera);
         light.setPosition(new Vec3(0f, 23f, 5f));
 
-        leftWall = makeLeftWall(gl);
-        backWall = makeBackWall(gl);
-        rightWall = makeRightWall(gl);
+        leftWall = makeWall(
+            gl, "leftWall", -ROOM_WIDTH / 2, WALL_HEIGHT / 2, 0, THICKNESS, WALL_HEIGHT, ROOM_DEPTH
+        );
+        rightWall = makeWall(
+            gl, "rightWall", ROOM_WIDTH / 2, WALL_HEIGHT / 2, 0, THICKNESS, WALL_HEIGHT, ROOM_DEPTH
+        );
+        backLeft  = makeWall(
+            gl, "backLeft",  -sideX, WALL_HEIGHT / 2, backZ, sideW, WALL_HEIGHT, THICKNESS
+        );
+        backRight = makeWall(
+            gl, "backRight",  sideX, WALL_HEIGHT / 2, backZ, sideW, WALL_HEIGHT, THICKNESS
+        );
+        backBot  = makeWall(
+            gl, "backSill",   0, WINDOW_BOTTOM / 2, backZ, WINDOW_WIDTH, WINDOW_BOTTOM, THICKNESS
+        );
+        backTop   = makeWall(
+            gl, "backTop",    0, topY, backZ, WINDOW_WIDTH, topH, THICKNESS
+        );
 
         phone = new Phone(
             gl, light, camera, textures,
@@ -142,25 +166,11 @@ public class Robbie_GLEventListener implements GLEventListener {
         return new Model("sphere", mesh, m, shader, material, new Renderer(), light, camera);
     }
 
-    private Model makeLeftWall(GL3 gl) {
+    private Model makeWall(GL3 gl, String name, float cx, float cy, float cz, float w, float h, float d) {
         Mat4 m = Mat4.multiply(
-        Mat4Transform.translate(-ROOM_WIDTH / 2, WALL_HEIGHT / 2, 0),
-        Mat4Transform.scale(THICKNESS, WALL_HEIGHT, ROOM_DEPTH));
-        return makeCube(gl, "leftWall", new Vec3(0.8f, 0.8f, 0.8f), m);
-    }
-
-    private Model makeBackWall(GL3 gl) {
-        Mat4 m = Mat4.multiply(
-        Mat4Transform.translate(0, WALL_HEIGHT / 2, -ROOM_DEPTH / 2),
-        Mat4Transform.scale(ROOM_WIDTH, WALL_HEIGHT, THICKNESS));
-        return makeCube(gl, "backWall", new Vec3(0.8f, 0.8f, 0.8f), m);
-    }
-
-    private Model makeRightWall(GL3 gl) {
-        Mat4 m = Mat4.multiply(
-        Mat4Transform.translate(ROOM_WIDTH / 2, WALL_HEIGHT / 2, 0),
-        Mat4Transform.scale(THICKNESS, WALL_HEIGHT, ROOM_DEPTH));
-        return makeCube(gl, "rightWall", new Vec3(0.8f, 0.8f, 0.8f), m);
+            Mat4Transform.translate(cx, cy, cz),
+            Mat4Transform.scale(w, h, d));
+        return makeCube(gl, name, new Vec3(0.8f, 0.8f, 0.8f), m);
     }
 
     //time
