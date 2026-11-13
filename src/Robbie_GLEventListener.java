@@ -78,7 +78,7 @@ public class Robbie_GLEventListener implements GLEventListener {
 
     private static final float ROOM_WIDTH = 75f;
     private static final float ROOM_DEPTH = 30f;
-    private static final float WALL_HEIGHT = 18f;
+    private static final float WALL_HEIGHT = 25f;
     private static final float THICKNESS = 0.5f;
 
     private static final float OPENING_WIDTH = 25f; 
@@ -93,12 +93,6 @@ public class Robbie_GLEventListener implements GLEventListener {
         backWall.render(gl);
         rightWall.render(gl);
         phone.render(gl);
-        middleLeftL.render(gl);
-        middleLeftR.render(gl);
-        middleLeftT.render(gl);
-        middleRightL.render(gl);
-        middleRightR.render(gl);
-        middleRightTop.render(gl);
     }
 
     public void initialise(GL3 gl) {
@@ -106,8 +100,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         textures.add(gl, "temp", "assets/textures/temp.jpg");
         textures.add(gl, "screen", "assets/textures/screen1.png");
         textures.add(gl, "wood", "assets/textures/wood.png");
-        textures.add(gl, "phone_back", "assets/textures/phone2.png");
-        textures.add(gl, "phone_front", "assets/textures/phone1.png");
+        textures.add(gl, "phone_front", "assets/textures/phone.png");
         
         light = new Light(gl, camera);
         light.setPosition(new Vec3(0f, 23f, 5f));
@@ -115,18 +108,6 @@ public class Robbie_GLEventListener implements GLEventListener {
         leftWall = makeLeftWall(gl);
         backWall = makeBackWall(gl);
         rightWall = makeRightWall(gl);
-
-        float backZ = -ROOM_DEPTH / 2 + THICKNESS / 2;
-        float frontZ = ROOM_DEPTH / 2;                
-        float openBack = -OPENING_WIDTH / 2;
-        float openFront = OPENING_WIDTH / 2;
-
-        middleLeftL = makeDividerPiece(gl, "middleLeftL", -DIVX, backZ, openBack, 0, WALL_HEIGHT);
-        middleLeftR = makeDividerPiece(gl, "middleLeftR", -DIVX, openFront, frontZ, 0, WALL_HEIGHT);
-        middleLeftT = makeDividerPiece(gl, "middleLeftT", -DIVX, openBack, openFront, OPENING_HEIGHT, WALL_HEIGHT);
-        middleRightL = makeDividerPiece(gl, "middleRightL", DIVX, backZ, openBack, 0, WALL_HEIGHT);
-        middleRightR = makeDividerPiece(gl, "middleRightR", DIVX, openFront, frontZ, 0, WALL_HEIGHT);
-        middleRightTop = makeDividerPiece(gl, "middleRightTop", DIVX, openBack, openFront, OPENING_HEIGHT, WALL_HEIGHT);
 
         phone = new Phone(
             gl, light, camera, textures,
@@ -180,14 +161,6 @@ public class Robbie_GLEventListener implements GLEventListener {
         Mat4Transform.translate(ROOM_WIDTH / 2, WALL_HEIGHT / 2, 0),
         Mat4Transform.scale(THICKNESS, WALL_HEIGHT, ROOM_DEPTH));
         return makeCube(gl, "rightWall", new Vec3(0.8f, 0.8f, 0.8f), m);
-    }
-
-    // make room dividers
-    private Model makeDividerPiece(GL3 gl, String name, float x, float zMin, float zMax, float yMin, float yMax) {
-        Mat4 m = Mat4.multiply(
-            Mat4Transform.translate(x, (yMin + yMax) / 2, (zMin + zMax) / 2),
-            Mat4Transform.scale(THICKNESS, yMax - yMin, zMax - zMin));
-        return makeCube(gl, name, new Vec3(0.8f, 0.8f, 0.8f), m);
     }
 
     //time

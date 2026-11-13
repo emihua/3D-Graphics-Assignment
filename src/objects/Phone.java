@@ -11,7 +11,7 @@ import com.jogamp.opengl.util.texture.Texture;
  * 5 cubes for the body, 1 cube for the stand, and 1 plane for the screen glowing effect. 
  * 
  * @author Emily Huang 
- * @version 1.0 (08/11/2026)
+ * @version 1.0 (13/11/2026)
  */
 
 public final class Phone {
@@ -28,7 +28,7 @@ public final class Phone {
 
     // Screen dimensions
     private static final float SCREEN_WIDTH =   5.0f;
-    private static final float SCREEN_HEIGHT =  5.5f;
+    private static final float SCREEN_HEIGHT =  6.0f;
 
     // Frame around screen dimensions
     private static final float SIDE =   (PHONE_WIDTH - SCREEN_WIDTH) / 2;
@@ -59,28 +59,27 @@ public final class Phone {
         float frameZ = BACK_DEPTH + (FRAME_DEPTH / 2); // z centre of frame pieces
         float gapY = (PHONE_HEIGHT / 2) - TOP - (SCREEN_HEIGHT / 2);  // y centre of screen 
 
-        Texture backTex = textures.get("phone_back");
         Texture frontTex = textures.get("phone_front");
 
         backBody = makePhone(gl, "phoneBack", plastic,
             place(modelMatrix, 0, 0, BACK_DEPTH / 2, PHONE_WIDTH, PHONE_HEIGHT, BACK_DEPTH),
-            backTex, BACK, NONE
+            null, BACK, NONE
         );
         topBody = makePhone(gl, "phoneTop", plastic,
             place(modelMatrix, 0, PHONE_HEIGHT / 2 - TOP / 2, frameZ, PHONE_WIDTH, TOP, FRAME_DEPTH),
-            null, NONE, DOWN
+            frontTex, FRONT, DOWN, 0.0f, 0.92f, 1.0f, 1.0f
         );
         bottomBody = makePhone(gl, "phoneBottom", plastic,
             place(modelMatrix, 0, -PHONE_HEIGHT / 2 + BOTTOM / 2, frameZ, PHONE_WIDTH, BOTTOM, FRAME_DEPTH),
-            frontTex, FRONT, UP
+            frontTex, FRONT, UP, 0.0f, 0.0f, 1.0f, 0.32f
         );
         leftBody = makePhone(gl, "phoneLeft", plastic,
             place(modelMatrix, -PHONE_WIDTH / 2 + SIDE / 2, gapY, frameZ, SIDE, SCREEN_HEIGHT, FRAME_DEPTH),
-            null, NONE, RIGHT
+            frontTex, FRONT, RIGHT, 0.0f, 0.32f, 0.07f, 0.93f
         );
         rightBody = makePhone(gl, "phoneRight", plastic,
             place(modelMatrix, PHONE_WIDTH / 2 - SIDE / 2, gapY, frameZ, SIDE, SCREEN_HEIGHT, FRAME_DEPTH),
-            null, NONE, LEFT
+            frontTex, FRONT, LEFT, 0.93f, 0.32f, 0.985f, 0.93f
         );
       
         Mat4 screenMatrix = Mat4.multiply(modelMatrix,
@@ -102,7 +101,18 @@ public final class Phone {
     }
 
     private Model makePhone(
-        GL3 gl, String name, Vec3 colour, Mat4 m, Texture texture, Vec3 texFace, Vec3 innerFace) {
+        GL3 gl, String name, Vec3 colour, Mat4 m,
+        Texture texture, Vec3 texFace, Vec3 innerFace) {
+
+        return makePhone(gl, name, colour, m,
+            texture, texFace, innerFace,
+            0f, 0f, 1f, 1f
+        );
+    }
+
+    private Model makePhone( //overloaded previous method to accomodate diff textures
+        GL3 gl, String name, Vec3 colour, Mat4 m, Texture texture, Vec3 texFace, Vec3 innerFace,
+        float uMin, float vMin, float uMax, float vMax) {
 
         Mesh mesh = new Mesh(gl, Cube.vertices, Cube.indices);
         Shader shader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_phone.txt");
@@ -110,8 +120,11 @@ public final class Phone {
         shader.use(gl);
         shader.setVec3(gl, "texFace", texFace);
         shader.setVec3(gl, "innerFace", innerFace);
+        shader.setVec3(gl, "uvMin", new Vec3(uMin, vMin, 0));
+        shader.setVec3(gl, "uvMax", new Vec3(uMax, vMax, 0));
 
         Material material = new Material(colour, colour, new Vec3(0.2f, 0.2f, 0.2f), 32f);
+
         if (texture != null) {
             material.setDiffuseMap(texture);
         }
@@ -124,7 +137,7 @@ public final class Phone {
 
         Mesh mesh = new Mesh(gl, Plane.vertices, Plane.indices);
         Shader shader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_screen.txt");
-        Material material = new Material(new Vec3(1, 1, 1), new Vec3(1, 1, 1), new Vec3(0.3f, 0.3f, 0.3f), 32f);
+        Material material = new Material(new Vec3(1, 1, 1), new Vec3(1, 1, 1), new Vec3(0.4f, 0.4f, 0.4f), 64f);
         
         material.setDiffuseMap(textures.get("screen"));
         material.setEmissionMap(textures.get("screen"));
