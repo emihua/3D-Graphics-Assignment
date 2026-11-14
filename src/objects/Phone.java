@@ -83,7 +83,7 @@ public final class Phone {
         );
       
         Mat4 screenMatrix = Mat4.multiply(modelMatrix,
-            Mat4.multiply(Mat4Transform.translate(0, gapY, BACK_DEPTH + 0.01f),
+            Mat4.multiply(Mat4Transform.translate(0, gapY, BACK_DEPTH + 0.05f),
             Mat4.multiply(Mat4Transform.rotateAroundX(90),
                 Mat4Transform.scale(SCREEN_WIDTH, 1f, SCREEN_HEIGHT))));
         screen = makeScreen(gl, "phoneScreen", textures, screenMatrix);

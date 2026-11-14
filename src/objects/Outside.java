@@ -59,7 +59,7 @@ public final class Outside {
         top = makePlane(gl, "outTop", "out_sky",
             winCenterX, topY, midZ, Mat4Transform.rotateAroundX(180), boxW, boxD);
         bottom = makePlane(gl, "outGround", "out_floor",
-            winCenterX, groundY, midZ, Mat4Transform.rotateAroundX(0), boxW, boxD)git;
+            winCenterX, groundY, midZ, Mat4Transform.rotateAroundX(0), boxW, boxD);
     }
 
     // method to make a textured plane given coords

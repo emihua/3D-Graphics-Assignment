@@ -27,13 +27,14 @@ public class Robbie extends JFrame {
         Robbie b1 = new Robbie("Robbie");
         b1.getContentPane().setPreferredSize(dimension);
         b1.pack();
-        b1.setVisible(true);
+        b1.setVisible(true);    
         b1.canvas.requestFocusInWindow();
     }
 
     public Robbie(String title) {
         super(title);
         GLCapabilities glcapabilities = new GLCapabilities(GLProfile.get(GLProfile.GL3));
+        glcapabilities.setDepthBits(24); // to avoid z fighting, it keeps defaulting to 16 on my pc
         canvas = new GLCanvas(glcapabilities);
         Camera camera = new Camera(Camera.DEFAULT_POSITION, Camera.DEFAULT_TARGET, Camera.DEFAULT_UP);
         
