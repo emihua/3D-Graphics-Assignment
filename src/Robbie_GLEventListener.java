@@ -74,16 +74,19 @@ public class Robbie_GLEventListener implements GLEventListener {
     private Floor floor; 
     private Light light;
     private Outside outside;
+    private AreaTwo areaTwo; 
+    // area 3
+    // robot?
 
     private TextureLibrary textures;
 
     private static final float ROOM_WIDTH = 75f;
     private static final float ROOM_DEPTH = 30f;
     private static final float WALL_HEIGHT = 25f;
-    private static final float THICKNESS = 0.5f;
+    private static final float THICKNESS = 0.3f;
 
-    private static final float WINDOW_WIDTH = 15f; 
-    private static final float WINDOW_HEIGHT = 19f;
+    private static final float WINDOW_WIDTH = 18f; 
+    private static final float WINDOW_HEIGHT = 20f;
     private static final float WINDOW_BOTTOM = 3f;
 
     float sideW = (ROOM_WIDTH - WINDOW_WIDTH) / 2f;              
@@ -94,6 +97,7 @@ public class Robbie_GLEventListener implements GLEventListener {
 
     public void render(GL3 gl) {
         gl.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT);
+        // General:
         light.render(gl);
         floor.render(gl);
         leftWall.render(gl);
@@ -102,8 +106,18 @@ public class Robbie_GLEventListener implements GLEventListener {
         backLeft.render(gl);
         backRight.render(gl);
         backBot.render(gl);
+
+        // Area 1:
+
+        // Area 22:
         phone.render(gl);
         outside.render(gl);
+        // so can see both sides of a plane inside area 2
+        gl.glDisable(GL.GL_CULL_FACE);
+        areaTwo.render(gl);
+        gl.glEnable(GL.GL_CULL_FACE); 
+
+        // Area 3:
     }
 
     public void initialise(GL3 gl) {
@@ -117,7 +131,10 @@ public class Robbie_GLEventListener implements GLEventListener {
         textures.add(gl, "out_right", "assets/textures/outright.png");
         textures.add(gl, "out_sky", "assets/textures/outsky.png");
         textures.add(gl, "out_floor", "assets/textures/outfloor.png");
-        
+        textures.add(gl, "window", "assets/textures/window.png");
+        textures.add(gl, "vine1", "assets/textures/vine1.png");
+        textures.add(gl, "pillar1", "assets/textures/pillar.png");
+
         light = new Light(gl, camera);
         light.setPosition(new Vec3(0f, 23f, 5f));
 
@@ -155,6 +172,8 @@ public class Robbie_GLEventListener implements GLEventListener {
             0f, WINDOW_BOTTOM, WINDOW_WIDTH, WINDOW_HEIGHT, 
             -ROOM_DEPTH / 2 - THICKNESS / 2
         );
+
+        areaTwo = new AreaTwo(gl, light, camera, textures);
     }
 
     // Helper method to create a cube.
