@@ -7,30 +7,28 @@ import com.jogamp.opengl.*;
 /**
  * 
  * Outside scene from the window. 
- * Made up of 5 planes to act as a skybox. 
- * It is a natural scene of some trees flowing in the wind. 
+ * Made up of 5 planes acting as a skybox.
+ * This scene is supposed to be a museum garden view featuring a stone statue. 
+ * The trees, statue and butterflies are all billboards at varying distances. 
+ * Tree leaves blow in the wind. 
  */
 
-public final class Outside {
+public final class Outside extends SceneObject{
 
     private static final float WIDTH_SCALE = 4f;    // box width = window width * this
-    private static final float DEPTH_SCALE = 3f;    // box depth = window width * this
+    private static final float DEPTH_SCALE = 3.2f;    // box depth = window width * this
     private static final float HEIGHT_ABOVE = 0.1f; // extra height above the window, as a fraction of window height
 
-    private Light light;
-    private Camera camera;
-    private TextureLibrary textures;
     private Shader shader;
 
-    private Model back, left, right, top, bottom, windowFrame;
+    private Model back, left, right, top, bottom, windowFrame, statue, tree1, tree2, pillar1, pillar2;
 
-    public Outside(
+    public Outside (
         GL3 gl, Light light, Camera camera, TextureLibrary textures, float winCenterX, float winBottom, float winWidth, float winHeight, float frontZ) {
 
-        this.light = light;
-        this.camera = camera;
-        this.textures = textures;
-        this.shader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_outside.txt");
+        super(light, camera, textures);
+
+        shader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_outside.txt");
 
         float boxW = winWidth * WIDTH_SCALE;
         float boxD = winWidth * DEPTH_SCALE;
@@ -46,14 +44,14 @@ public final class Outside {
 
         float winCenterY = winBottom + winHeight / 2f;
 
-        back = makePlane(gl, "outBack", "out_back",
+        back = makePlane(gl, "outBack", "out_wall",
             winCenterX, midY, backZ, Mat4Transform.rotateAroundX(90), boxW, boxH);
-        left = makePlane(gl, "outLeft", "out_left",
+        left = makePlane(gl, "outLeft", "out_wall",
             leftX, midY, midZ,
             Mat4.multiply(Mat4Transform.rotateAroundY(90), Mat4Transform.rotateAroundX(90)),
             boxD, boxH
         );
-        right = makePlane(gl, "outRight", "out_right",
+        right = makePlane(gl, "outRight", "out_wall",
             rightX, midY, midZ,
             Mat4.multiply(Mat4Transform.rotateAroundY(-90), Mat4Transform.rotateAroundX(90)),
             boxD, boxH
@@ -64,6 +62,14 @@ public final class Outside {
             winCenterX, groundY, midZ, Mat4Transform.rotateAroundX(0), boxW, boxD);
 
         windowFrame = makeWindowFrame(gl, winCenterX, winCenterY, frontZ + 0.3f, winWidth, winHeight);
+        
+        float statueH = 15f;                  
+        float statueW = 10f;                     
+        float statueX = winCenterX;      
+        float statueZ = frontZ - 12f;            
+        statue = makePlane(gl, "outStatue", "statue",
+            statueX, groundY + statueH / 2f, statueZ,
+            Mat4Transform.rotateAroundX(90), statueW, statueH);
     }
 
     // method to make a textured plane given coords
@@ -92,6 +98,12 @@ public final class Outside {
         return new Model("windowFrame", mesh, m, frameShader, material, new Renderer(), light, camera);
     }
 
+    // For if want to change to night time?
+    public void setBrightness(GL3 gl, float b) {
+        shader.use(gl);
+        shader.setFloat(gl, "outsideBrightness", b);
+    }
+
 
     public void render(GL3 gl) {
         back.render(gl);
@@ -100,5 +112,6 @@ public final class Outside {
         top.render(gl);
         bottom.render(gl);
         windowFrame.render(gl);
+        statue.render(gl);
     }
 }

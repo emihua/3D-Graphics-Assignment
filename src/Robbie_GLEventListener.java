@@ -50,7 +50,8 @@ public class Robbie_GLEventListener implements GLEventListener {
         GL3 gl = drawable.getGL().getGL3();
         gl.glViewport(x, y, width, height);
         float aspect = (float)width/(float)height;
-        Mat4 p = Mat4Transform.perspective(45, aspect);
+        // I have increased the perspective distance to stop window view clipping out objects
+        Mat4 p = Mat4Transform.perspective(45, aspect, 0.5f, 250f);
         camera.setPerspectiveMatrix(p);
     }
 
@@ -69,7 +70,7 @@ public class Robbie_GLEventListener implements GLEventListener {
 
     // SCENE: 
     
-    private Model leftWall, rightWall, backTop, backLeft, backRight, backBot;
+    private Model leftWall, rightWall, backLeft, backRight;
     private Phone phone;
     private Floor floor; 
     private Light light;
@@ -102,10 +103,8 @@ public class Robbie_GLEventListener implements GLEventListener {
         floor.render(gl);
         leftWall.render(gl);
         rightWall.render(gl);
-        backTop.render(gl);
         backLeft.render(gl);
         backRight.render(gl);
-        backBot.render(gl);
 
         // Area 1:
 
@@ -126,17 +125,19 @@ public class Robbie_GLEventListener implements GLEventListener {
         textures.add(gl, "screen", "assets/textures/screen1.png");
         textures.add(gl, "wood", "assets/textures/wood.png");
         textures.add(gl, "phone_front", "assets/textures/phone.png");
-        textures.add(gl, "out_back", "assets/textures/outback.png");
-        textures.add(gl, "out_left", "assets/textures/outleft.png");
-        textures.add(gl, "out_right", "assets/textures/outright.png");
+        textures.add(gl, "out_wall", "assets/textures/outwall.png");
         textures.add(gl, "out_sky", "assets/textures/outsky.png");
         textures.add(gl, "out_floor", "assets/textures/outfloor.png");
         textures.add(gl, "window", "assets/textures/window.png");
         textures.add(gl, "vine1", "assets/textures/vine1.png");
-        textures.add(gl, "pillar1", "assets/textures/pillar.png");
+        textures.add(gl, "pillar1", "assets/textures/pillar1.png");
+        textures.add(gl, "pillar2", "assets/textures/pillar2.png");
+        textures.add(gl, "wall1", "assets/textures/wall1.png");
+        textures.add(gl, "statue", "assets/textures/statue.png");
+
 
         light = new Light(gl, camera);
-        light.setPosition(new Vec3(0f, 23f, 5f));
+        light.setPosition(new Vec3(0f, 25f, 5f));
 
         leftWall = makeWall(
             gl, "leftWall", -ROOM_WIDTH / 2, WALL_HEIGHT / 2, 0, THICKNESS, WALL_HEIGHT, ROOM_DEPTH
@@ -149,12 +150,6 @@ public class Robbie_GLEventListener implements GLEventListener {
         );
         backRight = makeWall(
             gl, "backRight",  sideX, WALL_HEIGHT / 2, backZ, sideW, WALL_HEIGHT, THICKNESS
-        );
-        backBot  = makeWall(
-            gl, "backSill",   0, WINDOW_BOTTOM / 2, backZ, WINDOW_WIDTH, WINDOW_BOTTOM, THICKNESS
-        );
-        backTop   = makeWall(
-            gl, "backTop",    0, topY, backZ, WINDOW_WIDTH, topH, THICKNESS
         );
 
         phone = new Phone(
