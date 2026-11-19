@@ -4,6 +4,11 @@ import java.nio.*;
 import com.jogamp.common.nio.*;
 import com.jogamp.opengl.*;
 
+/**
+ * The contents of this class are directly from the lab materials provided by Dr Steve Maddock. 
+ * This code is not my own work.
+ */
+
 public class Mesh {
   
   private float[] vertices;

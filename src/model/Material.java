@@ -2,11 +2,9 @@ package model;
 import gmaths.*;
 import com.jogamp.opengl.util.texture.*;
 
- /**
- * This class stores the Material properties for a Mesh
- *
- * @author    Dr Steve Maddock
- * @version   1.0 (15/10/2017)
+/**
+ * The contents of this class are directly from the lab materials provided by Dr Steve Maddock. 
+ * This code is not my own work.
  */
 
 public class Material implements Cloneable {

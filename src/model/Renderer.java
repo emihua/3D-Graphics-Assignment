@@ -6,6 +6,11 @@ import gmaths.*;
 import com.jogamp.opengl.*;
 import com.jogamp.opengl.util.texture.*;
 
+/**
+ * The contents of this class are directly from the lab materials provided by Dr Steve Maddock. 
+ * This code is not my own work.
+ */
+
 public class Renderer {
 
   public Renderer() {}

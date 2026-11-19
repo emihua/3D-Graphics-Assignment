@@ -6,6 +6,11 @@ import java.nio.file.Paths;
 import java.nio.charset.Charset;
 import com.jogamp.opengl.*;
 import com.jogamp.opengl.util.glsl.*;  
+
+/**
+ * The contents of this class are directly from the lab materials provided by Dr Steve Maddock. 
+ * This code is not my own work.
+ */
   
 public class Shader {
   

@@ -7,12 +7,8 @@ import com.jogamp.opengl.*;
 import com.jogamp.opengl.util.texture.*;
 
 /**
- * This class stores texture data for use in OpenGL rendering.
- * 
- * Source: The contents of this class are directly from the lab materials provided by Dr Steve Maddock. 
+ * The contents of this class are directly from the lab materials provided by Dr Steve Maddock. 
  * This code is not my own work.
- * 
- * @version 1.0
  */
 
 public class TextureLibrary {
