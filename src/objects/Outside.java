@@ -21,7 +21,7 @@ public final class Outside extends SceneObject{
 
     private Shader shader;
 
-    private Model back, left, right, top, bottom, windowFrame, statue, tree1, tree2, pillar1, pillar2;
+    private Model back, left, right, top, bottom, windowFrame, statue, frontGrass1, frontGrass2, frontGrass3;
 
     public Outside (
         GL3 gl, Light light, Camera camera, TextureLibrary textures, float winCenterX, float winBottom, float winWidth, float winHeight, float frontZ) {
@@ -63,13 +63,44 @@ public final class Outside extends SceneObject{
 
         windowFrame = makeWindowFrame(gl, winCenterX, winCenterY, frontZ + 0.3f, winWidth, winHeight);
         
-        float statueH = 15f;                  
+        // Statue
+        float statueH = 14f;                  
         float statueW = 10f;                     
         float statueX = winCenterX;      
-        float statueZ = frontZ - 12f;            
+        float statueZ = frontZ -12f;            
         statue = makePlane(gl, "outStatue", "statue",
-            statueX, groundY + statueH / 2f, statueZ,
+            statueX, groundY + statueH / 2f + 2f, statueZ,
             Mat4Transform.rotateAroundX(90), statueW, statueH);
+
+        // Grass
+        float grassH = 7f;
+        float grassW = 25f;
+        float grassX = winCenterX;
+        float grassZ = frontZ - 5.2f; 
+
+        float edgeX   = grassW / 2f;              
+        float sideDX  = boxW / 2f - edgeX;         
+        float sideDZ  = frontZ - grassZ;             
+        float sideLen = (float) Math.sqrt(sideDX * sideDX + sideDZ * sideDZ);
+        float sideAng = (float) Math.toDegrees(Math.atan2(sideDZ, sideDX));
+
+        float sideCX = edgeX + sideDX / 2f;          
+        float sideCZ = (grassZ + frontZ) / 2f;
+       
+        frontGrass1 = makePlane(gl, "frontGrass1", "front_grass", 
+            grassX, groundY + grassH / 2f, grassZ, 
+            Mat4Transform.rotateAroundX(90), grassW, grassH
+        );
+        frontGrass2 = makePlane(gl, "frontGrass2", "front_grass", 
+            winCenterX - sideCX, groundY + grassH / 2f, sideCZ,
+            Mat4.multiply(Mat4Transform.rotateAroundY(sideAng), Mat4Transform.rotateAroundX(90)),
+            sideLen, grassH
+        );
+        frontGrass3 = makePlane(gl, "frontGrass3", "front_grass", 
+            winCenterX + sideCX, groundY + grassH / 2f, sideCZ,
+            Mat4.multiply(Mat4Transform.rotateAroundY(-sideAng), Mat4Transform.rotateAroundX(90)),
+            sideLen, grassH
+        );
     }
 
     // method to make a textured plane given coords
@@ -113,5 +144,8 @@ public final class Outside extends SceneObject{
         bottom.render(gl);
         windowFrame.render(gl);
         statue.render(gl);
+        frontGrass1.render(gl);
+        frontGrass2.render(gl);
+        frontGrass3.render(gl);
     }
 }

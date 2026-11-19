@@ -134,6 +134,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         textures.add(gl, "pillar2", "assets/textures/pillar2.png");
         textures.add(gl, "wall1", "assets/textures/wall1.png");
         textures.add(gl, "statue", "assets/textures/statue.png");
+        textures.add(gl, "front_grass", "assets/textures/frontgrass.png");
 
 
         light = new Light(gl, camera);
