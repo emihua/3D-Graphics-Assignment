@@ -109,6 +109,7 @@ public class Robbie_GLEventListener implements GLEventListener {
 
         // Area 1:
         leftWall.render(gl);
+        phone.render(gl);
 
         // Area 2:
         // so can see both sides of a plane inside area 2
@@ -138,6 +139,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         textures.add(gl, "statue", "assets/textures/statue.png");
         textures.add(gl, "front_grass", "assets/textures/frontgrass.png");
         textures.add(gl, "butterfly", "assets/textures/butterfly.png");
+        textures.add(gl, "back_tree", "assets/textures/backtree1.png");
 
         light = new Light(gl, camera);
         light.setPosition(new Vec3(0f, 25f, 5f));

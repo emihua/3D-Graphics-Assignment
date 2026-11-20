@@ -23,7 +23,7 @@ public final class Outside extends SceneObject{
 
     private Butterfly[] butterflies;
 
-    private Model back, left, right, top, bottom, windowFrame, statue, frontGrass1, frontGrass2, frontGrass3;
+    private Model back, left, right, top, bottom, windowFrame, statue, frontGrass1, frontGrass2, frontGrass3, backTree1;
 
     public Outside (
         GL3 gl, Light light, Camera camera, TextureLibrary textures, float winCenterX, float winBottom, float winWidth, float winHeight, float frontZ) {
@@ -104,6 +104,11 @@ public final class Outside extends SceneObject{
             sideLen, grassH
         );
 
+        // Trees behind statue
+        backTree1 =  makePlane(gl, "backTree1", "back_tree", 
+            winCenterX, groundY + 17f / 2f, frontZ - 45f, 
+            Mat4Transform.rotateAroundX(90), 60f, 32f
+        );
 
         // Butterflies animation
         Vec3 statueCentre = new Vec3(statueX, 0f, statueZ);
@@ -140,16 +145,9 @@ public final class Outside extends SceneObject{
         return new Model("windowFrame", mesh, m, frameShader, material, new Renderer(), light, camera);
     }
 
-    // For if want to change to night time?
-    public void setBrightness(GL3 gl, float b) {
-        shader.use(gl);
-        shader.setFloat(gl, "outsideBrightness", b);
-    }
-
     public void update(double time) {
         for (Butterfly b : butterflies) b.update(time);
     }
-
 
     public void render(GL3 gl) {
         back.render(gl);
@@ -162,6 +160,7 @@ public final class Outside extends SceneObject{
         frontGrass1.render(gl);
         frontGrass2.render(gl);
         frontGrass3.render(gl);
+        backTree1.render(gl);
         for (Butterfly b : butterflies) b.render(gl);
     }
 }
