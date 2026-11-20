@@ -110,11 +110,11 @@ public class Robbie_GLEventListener implements GLEventListener {
         // Area 1:
         leftWall.render(gl);
 
-        // Area 22:
-        outside.render(gl);
+        // Area 2:
         // so can see both sides of a plane inside area 2
         gl.glDisable(GL.GL_CULL_FACE);
         areaTwo.render(gl);
+        outside.render(gl);
         gl.glEnable(GL.GL_CULL_FACE); 
 
         // Area 3:

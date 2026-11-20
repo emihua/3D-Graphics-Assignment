@@ -27,7 +27,8 @@ public final class Butterfly extends SceneObject {
     private float pathRadius;      
     private float pathHeight;       
     private float flightSpeed;       
-    private float offset;    
+    private float offset;
+    private float direction; 
 
     public Butterfly(GL3 gl, Light light, Camera camera, TextureLibrary textures, Shader shader, String texName, Vec3 centre, float pathRadius, float pathHeight) {
         
@@ -38,6 +39,11 @@ public final class Butterfly extends SceneObject {
         this.pathHeight = pathHeight;
         this.flightSpeed = 0.3f + (float) (Math.random() * 0.4);
         this.offset = (float) (Math.random() * 7);
+        if (Math.random() > 0.5f) {
+            this.direction = 1f;
+        } else {
+            this.direction = -1f;
+        }
 
         Material mat = new Material(
             new Vec3(1,1,1), 
@@ -87,13 +93,18 @@ public final class Butterfly extends SceneObject {
         float t = (float) time;
 
         // go around in a circle, with varying height
-        float a = t * flightSpeed + offset;
+        float a = direction * t * flightSpeed + offset;
         float r = pathRadius + 0.5f * (float) Math.sin(t * 0.2f + offset);
         float x = centre.x + r * (float) Math.cos(a);
         float z = centre.z + r * (float) Math.sin(a);
         float y = pathHeight + 0.6f * (float) Math.sin(t * 3f + offset);
         
-        float yaw = (float) -Math.toDegrees(a); // face right way
+        // face right way
+        float yaw = (float) -Math.toDegrees(a);
+        if (direction == -1f) {
+            yaw = yaw + 180f;
+        }
+        
 
         Mat4 f = Mat4Transform.translate(x, y, z);
         f = Mat4.multiply(f, Mat4Transform.rotateAroundY(yaw));
