@@ -98,18 +98,19 @@ public class Robbie_GLEventListener implements GLEventListener {
 
     public void render(GL3 gl) {
         gl.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT);
+        double elapsed = getSeconds() - startTime;
+        outside.update(elapsed);
         // General:
         light.render(gl);
         floor.render(gl);
-        leftWall.render(gl);
         rightWall.render(gl);
         backLeft.render(gl);
         backRight.render(gl);
 
         // Area 1:
+        leftWall.render(gl);
 
         // Area 22:
-        phone.render(gl);
         outside.render(gl);
         // so can see both sides of a plane inside area 2
         gl.glDisable(GL.GL_CULL_FACE);
@@ -117,6 +118,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         gl.glEnable(GL.GL_CULL_FACE); 
 
         // Area 3:
+        rightWall.render(gl);
     }
 
     public void initialise(GL3 gl) {
@@ -135,7 +137,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         textures.add(gl, "wall1", "assets/textures/wall1.png");
         textures.add(gl, "statue", "assets/textures/statue.png");
         textures.add(gl, "front_grass", "assets/textures/frontgrass.png");
-
+        textures.add(gl, "butterfly", "assets/textures/butterfly.png");
 
         light = new Light(gl, camera);
         light.setPosition(new Vec3(0f, 25f, 5f));

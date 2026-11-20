@@ -2,10 +2,8 @@ package model;
 
 
 /**
- * This class represents a named node in the scene graph.
- *
- * @author    Dr Steve Maddock
- * @version   1.1 (26/10/2025)
+ * The contents of this class are directly from the lab materials provided by Dr Steve Maddock. 
+ * This code is not my own work.
  */
 
 

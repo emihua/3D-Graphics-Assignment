@@ -21,6 +21,8 @@ public final class Outside extends SceneObject{
 
     private Shader shader;
 
+    private Butterfly[] butterflies;
+
     private Model back, left, right, top, bottom, windowFrame, statue, frontGrass1, frontGrass2, frontGrass3;
 
     public Outside (
@@ -101,6 +103,15 @@ public final class Outside extends SceneObject{
             Mat4.multiply(Mat4Transform.rotateAroundY(-sideAng), Mat4Transform.rotateAroundX(90)),
             sideLen, grassH
         );
+
+
+        // Butterflies animation
+        Vec3 statueCentre = new Vec3(statueX, 0f, statueZ);
+        butterflies = new Butterfly[5];
+        for (int i = 0; i < butterflies.length; i++) {
+            butterflies[i] = new Butterfly(gl, light, camera, textures, shader, "butterfly",
+                statueCentre, 4f + i, 8f + i * 1.5f);
+        }
     }
 
     // method to make a textured plane given coords
@@ -135,6 +146,10 @@ public final class Outside extends SceneObject{
         shader.setFloat(gl, "outsideBrightness", b);
     }
 
+    public void update(double time) {
+        for (Butterfly b : butterflies) b.update(time);
+    }
+
 
     public void render(GL3 gl) {
         back.render(gl);
@@ -147,5 +162,6 @@ public final class Outside extends SceneObject{
         frontGrass1.render(gl);
         frontGrass2.render(gl);
         frontGrass3.render(gl);
+        for (Butterfly b : butterflies) b.render(gl);
     }
 }
