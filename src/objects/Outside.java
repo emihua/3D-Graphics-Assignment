@@ -23,7 +23,8 @@ public final class Outside extends SceneObject{
 
     private Butterfly[] butterflies;
 
-    private Model back, left, right, top, bottom, windowFrame, statue, frontGrass1, frontGrass2, frontGrass3, backTree1;
+    private Model back, left, right, top, bottom, windowFrame, statue, frontGrass1, 
+        frontGrass2, frontGrass3, backTree1, backTree2, backTree3, backgrass1, backgrass2;
 
     public Outside (
         GL3 gl, Light light, Camera camera, TextureLibrary textures, float winCenterX, float winBottom, float winWidth, float winHeight, float frontZ) {
@@ -105,9 +106,14 @@ public final class Outside extends SceneObject{
         );
 
         // Trees behind statue
-        backTree1 =  makePlane(gl, "backTree1", "back_tree", 
-            winCenterX, groundY + 17f / 2f, frontZ - 45f, 
-            Mat4Transform.rotateAroundX(90), 60f, 32f
+        backTree1 =  makePlane(gl, "backTree1", "back_tree1", 
+            winCenterX, groundY + 25f/2, frontZ - 45f, 
+            Mat4Transform.rotateAroundX(90), 60f, 25f
+        );
+
+        backTree2 =  makePlane(gl, "backTree2", "back_tree2", 
+            winCenterX, groundY + 25f/2, frontZ - 35f, 
+            Mat4Transform.rotateAroundX(90), 50f, 25f
         );
 
         // Butterflies animation
@@ -161,6 +167,7 @@ public final class Outside extends SceneObject{
         frontGrass2.render(gl);
         frontGrass3.render(gl);
         backTree1.render(gl);
+        backTree2.render(gl);
         for (Butterfly b : butterflies) b.render(gl);
     }
 }
