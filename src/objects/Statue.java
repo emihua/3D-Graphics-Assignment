@@ -33,7 +33,7 @@ public class Statue extends SceneObject{
     private static final float SQUASH_SPEED = 2f;
     private static final float SWEEP_ANGLE = 40f;
     private static final float SWEEP_SPEED = 0.8f;
-    private static final float BULB_TILT = 35f; 
+    private static final float BULB_TILT = 45f; 
 
     private SGNode root;
     private SGTransformNode squash, lampMount, bulbDirection;
@@ -42,8 +42,12 @@ public class Statue extends SceneObject{
     private Material normalFace, nearFace;
     private boolean robotNear = false;
 
+    private Vec3 position;
+    private Light spot;
+
     public Statue(GL3 gl, Light light, Camera camera, TextureLibrary textures, Vec3 position) {
         super(light, camera, textures);
+        this.position = position;
 
         Shader texShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_window.txt");
         Shader plainShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_cube_01.txt");
@@ -147,6 +151,18 @@ public class Statue extends SceneObject{
         bulbDirection.setTransform(Mat4.multiply(
             Mat4Transform.rotateAroundY(sweep),
             Mat4Transform.rotateAroundX(BULB_TILT)));
+        
+
+        // Update the spotlight position and direction to match the bulb
+        if (spot != null) {
+            float bulbY = (BODY_H - CUTOFF) * sy - LAMP_SINK + STALK_H;
+            spot.setPosition(new Vec3(position.x, position.y + bulbY, position.z));
+
+            Mat4 aim = Mat4.multiply(
+                Mat4Transform.rotateAroundY(sweep),
+                Mat4Transform.rotateAroundX(BULB_TILT));
+            spot.setDirection(Mat4.multiply(aim, new Vec3(0f, 0f, 1f)));
+        }
 
         root.update();
     }
@@ -160,5 +176,9 @@ public class Statue extends SceneObject{
 
     public void render(GL3 gl) {
         root.draw(gl);
+    }
+
+    public void setSpotLight(Light spot) {
+        this.spot = spot;
     }
 }

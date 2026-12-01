@@ -33,5 +33,9 @@ public final class AreaThree extends SceneObject {
     public void render(GL3 gl) {
         statue.render(gl);
     }
+
+    public void setSpotLight(Light spot) {
+        statue.setSpotLight(spot);
+    }
     
 }

@@ -74,6 +74,7 @@ public class Robbie_GLEventListener implements GLEventListener {
     private Phone phone;
     private Floor floor; 
     private Light light;
+    private Light spotLight;
     private Outside outside;
     private AreaTwo areaTwo; 
     private AreaThree areaThree;
@@ -101,7 +102,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         double elapsed = getSeconds() - startTime;
         outside.update(elapsed);
         areaThree.update(elapsed);
-        
+
         // General:
         light.render(gl);
         floor.render(gl);
@@ -148,6 +149,11 @@ public class Robbie_GLEventListener implements GLEventListener {
         light = new Light(gl, camera);
         light.setPosition(new Vec3(0f, 25f, 5f));
 
+        spotLight = new Light(gl, camera);
+        spotLight.setMaterial(new Material(
+            new Vec3(0f, 0f, 0f), new Vec3(1f, 0.95f, 0.75f), new Vec3(1f, 0.95f, 0.75f), 32f));
+        Renderer.spotLight = spotLight;
+
         leftWall = makeWall(
             gl, "leftWall", -ROOM_WIDTH / 2, WALL_HEIGHT / 2, 0, THICKNESS, WALL_HEIGHT, ROOM_DEPTH
         );
@@ -180,6 +186,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         areaTwo = new AreaTwo(gl, light, camera, textures);
 
         areaThree = new AreaThree(gl, light, camera, textures);
+        areaThree.setSpotLight(spotLight);
     }
 
     // Helper method to create a cube.
