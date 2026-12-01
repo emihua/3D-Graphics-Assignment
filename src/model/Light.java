@@ -23,8 +23,8 @@ public class Light {
 
   // Added by Emily Huang:
   private Vec3 direction = new Vec3(0f, -1f, 0f);
-  private float innerAngle = 12f;
-  private float outerAngle = 18f;
+  private float innerAngle = 8f;
+  private float outerAngle = 10f;
   private float brightness = 1f;
  
   public void setDirection(Vec3 d) { direction = d; }

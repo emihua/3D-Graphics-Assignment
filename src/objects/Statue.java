@@ -15,25 +15,25 @@ import com.jogamp.opengl.*;
 public class Statue extends SceneObject{
 
     // Body:
-    private static final float BODY_W = 6f;
-    private static final float BODY_H = 12f;
-    private static final float BODY_D = 5f;
+    private static final float BODY_W = 8f;
+    private static final float BODY_H = 18f;
+    private static final float BODY_D = 8f;
     private static final float CUTOFF = 1f; // so it is kind of in the floor here
 
     // Spotlight: made up of a stalk and a bulb like in the reference image.
-    private static final float STALK_W = 0.5f;
-    private static final float STALK_H = 2.5f;
+    private static final float STALK_W = 0.2f;
+    private static final float STALK_H = 2f;
     private static final float LAMP_SINK = 0.5f;
-    private static final float BULB_W = 1.4f;
-    private static final float BULB_H = 1.0f;
+    private static final float BULB_W = 0.6f;
+    private static final float BULB_H = 0.6f;
     private static final float BULB_D = 1.6f;
 
     // Statue and spotlight animation: 
     private static final float SQUASH_AMOUNT = 0.05f;
     private static final float SQUASH_SPEED = 2f;
-    private static final float SWEEP_ANGLE = 40f;
+    private static final float SWEEP_ANGLE = 60f;
     private static final float SWEEP_SPEED = 0.8f;
-    private static final float BULB_TILT = 45f; 
+    private static final float BULB_TILT = 65f; 
 
     private SGNode root;
     private SGTransformNode squash, lampMount, bulbDirection;
@@ -41,14 +41,18 @@ public class Statue extends SceneObject{
     private Model body;
     private Material normalFace, nearFace;
     private boolean robotNear = false;
+    private Shader bulbShader;
 
     private Vec3 position;
     private Light spot;
+
+
 
     public Statue(GL3 gl, Light light, Camera camera, TextureLibrary textures, Vec3 position) {
         super(light, camera, textures);
         this.position = position;
 
+        bulbShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_bulb.txt");
         Shader texShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_window.txt");
         Shader plainShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_cube_01.txt");
 
@@ -60,7 +64,7 @@ public class Statue extends SceneObject{
         nearFace.setDiffuseMap(textures.get("temp"));
 
         // Stalk and bulb:
-        Vec3 stalkCol = new Vec3(0.3f, 0.3f, 0.3f);
+        Vec3 stalkCol = new Vec3(0.1f, 0.1f, 0.1f);
         Material stalkMat = new Material(
             stalkCol, stalkCol, new Vec3(0.3f, 0.3f, 0.3f), 32f
         );
@@ -75,14 +79,14 @@ public class Statue extends SceneObject{
             camera
         );
 
-        Vec3 bulbCol = new Vec3(1f, 0.95f, 0.7f);
+        Vec3 bulbCol = new Vec3(0.1f, 0.1f, 0.1f);
         Material bulbMat = new Material(
-            bulbCol, bulbCol, new Vec3(1f, 1f, 1f), 64f);
+            bulbCol, bulbCol, new Vec3(1f, 1f, 1f), 32f);
         Model bulb = new Model(
             "bulb", 
             new Mesh(gl, Sphere.vertices, Sphere.indices),
             new Mat4(1), 
-            plainShader, 
+            bulbShader, 
             bulbMat, 
             new Renderer(), 
             light, 
@@ -175,6 +179,8 @@ public class Statue extends SceneObject{
     }
 
     public void render(GL3 gl) {
+        bulbShader.use(gl);
+        bulbShader.setFloat(gl, "glow", spot != null ? spot.getBrightness() : 0f);
         root.draw(gl);
     }
 
