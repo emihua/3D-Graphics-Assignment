@@ -10,8 +10,6 @@ package objects;
  * - Added comments to explain the vertex and index data for better visualization. 
  * - No changes made to the actual vertex and index data.
  * 
- * @author Emily (comments only)
- * @version 1.0
  */
 
 public final class Sphere {

@@ -50,7 +50,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         GL3 gl = drawable.getGL().getGL3();
         gl.glViewport(x, y, width, height);
         float aspect = (float)width/(float)height;
-        // I have increased the perspective distance to stop window view clipping out objects
+        // I have increased the perspective distance to stop objects dissapearing in the distance
         Mat4 p = Mat4Transform.perspective(45, aspect, 0.5f, 250f);
         camera.setPerspectiveMatrix(p);
     }
@@ -76,8 +76,8 @@ public class Robbie_GLEventListener implements GLEventListener {
     private Light light;
     private Outside outside;
     private AreaTwo areaTwo; 
-    // area 3
-    // robot?
+    private AreaThree areaThree;
+    // robot - last oneeeee
 
     private TextureLibrary textures;
 
@@ -100,6 +100,8 @@ public class Robbie_GLEventListener implements GLEventListener {
         gl.glClear(GL.GL_COLOR_BUFFER_BIT | GL.GL_DEPTH_BUFFER_BIT);
         double elapsed = getSeconds() - startTime;
         outside.update(elapsed);
+        areaThree.update(elapsed);
+        
         // General:
         light.render(gl);
         floor.render(gl);
@@ -119,6 +121,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         gl.glEnable(GL.GL_CULL_FACE); 
 
         // Area 3:
+        areaThree.render(gl);
         rightWall.render(gl);
     }
 
@@ -175,6 +178,8 @@ public class Robbie_GLEventListener implements GLEventListener {
         );
 
         areaTwo = new AreaTwo(gl, light, camera, textures);
+
+        areaThree = new AreaThree(gl, light, camera, textures);
     }
 
     // Helper method to create a cube.

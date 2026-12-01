@@ -48,13 +48,22 @@ public abstract class SceneObject {
         return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
     }
 
-    // protected Model makeSphere(GL3 gl, String name, Mat4 m, Shader shader, Material material) {
-
-    // }
-
     // helper method to create a plane
     protected Model makePlane(GL3 gl, String name, Mat4 m, Shader shader, Material material) {
         Mesh mesh = new Mesh(gl, Plane.vertices, Plane.indices);
+        return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
+    }
+
+    // helper method to create a textured sphere
+        protected Model makeTexturedSphere(GL3 gl, String name, Mat4 m, Shader shader, String diffuseName) {
+        Material material = new Material(
+            new Vec3(1f, 1f, 1f),
+            new Vec3(1f, 1f, 1f),
+            new Vec3(0.2f, 0.2f, 0.2f),
+            32f
+        );
+        material.setDiffuseMap(textures.get(diffuseName));
+        Mesh mesh = new Mesh(gl, Sphere.vertices, Sphere.indices);
         return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
     }
 
