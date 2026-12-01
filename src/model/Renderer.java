@@ -9,9 +9,25 @@ import com.jogamp.opengl.util.texture.*;
 /**
  * The contents of this class are directly from the lab materials provided by Dr Steve Maddock. 
  * This code is not my own work.
+ * Any additional code that I have added has been labelled. This was to help create a spotlight in area three.
  */
-
 public class Renderer {
+
+  // Added by Emily Huang:
+  public static Light spotLight;
+
+  private void doSpotLight(GL3 gl, Shader shader, Light spot) {
+      float b = spot.getBrightness();
+      Vec3 d = spot.getMaterial().getDiffuse();
+      Vec3 s = spot.getMaterial().getSpecular();
+      shader.setVec3(gl, "spot.position", spot.getPosition());
+      shader.setVec3(gl, "spot.direction", spot.getDirection());
+      shader.setVec3(gl, "spot.diffuse", new Vec3(d.x * b, d.y * b, d.z * b));
+      shader.setVec3(gl, "spot.specular", new Vec3(s.x * b, s.y * b, s.z * b));
+      shader.setFloat(gl, "spot.cutOff", spot.getCutOff());
+      shader.setFloat(gl, "spot.outerCutOff", spot.getOuterCutOff());
+  }
+  // End of the additonal code by Emily Huang
 
   public Renderer() {}
 
@@ -61,6 +77,7 @@ public class Renderer {
     shader.use(gl);
     doVertexShaderMatrices(gl, shader, modelMatrix, camera);
     doSingleLight(gl, shader, light);
+    if (spotLight != null) doSpotLight(gl, shader, spotLight); // added by Emily Huang
     doBasicMaterial(gl, shader, material);
     if (material.diffuseMapExists()) {
       Texture dm = material.getDiffuseMap();

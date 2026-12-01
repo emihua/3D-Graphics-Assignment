@@ -8,8 +8,8 @@ import com.jogamp.common.nio.*;
 import com.jogamp.opengl.*;
 
 /**
- * The contents of this class are directly from the lab materials provided by Dr Steve Maddock. 
- * This code is not my own work.
+ * The majority of the contents of this class are directly from the lab materials provided by Dr Steve Maddock. 
+ * Code that I have added has been labelled. This was to help create a spotlight in area three.
  */
   
 public class Light {
@@ -20,6 +20,24 @@ public class Light {
   private Shader shader;
   private Camera camera;
   private Mesh mesh;
+
+  // Added by Emily Huang:
+  private Vec3 direction = new Vec3(0f, -1f, 0f);
+  private float innerAngle = 12f;
+  private float outerAngle = 18f;
+  private float brightness = 1f;
+ 
+  public void setDirection(Vec3 d) { direction = d; }
+  public Vec3 getDirection() { return direction; }
+  public void setConeAngles(float inner, float outer) {
+    innerAngle = inner;
+    outerAngle = outer;
+  }
+  public float getCutOff() { return (float) Math.cos(Math.toRadians(innerAngle)); }
+  public float getOuterCutOff() { return (float) Math.cos(Math.toRadians(outerAngle)); }
+  public void setBrightness(float b) { brightness = Math.max(0f, Math.min(1f, b)); }
+  public float getBrightness() { return brightness; }
+  // End of the additonal code by Emily Huang
     
   public Light(GL3 gl, Camera camera) {
     this(gl, MaterialConstants.dullWhiteLightSource, new Vec3(3f,2f,1f), camera);
