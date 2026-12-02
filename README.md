@@ -11,3 +11,4 @@ To run from terminal:
 
 ## Spotlight toggle
 To turn on/off the spotlight press the 'L' key.
+To dim the spotlight, press the 'K' key while the spotligt is turned on.
