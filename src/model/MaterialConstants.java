@@ -9,8 +9,6 @@ import com.jogamp.opengl.util.texture.*;
  */
 
 public class MaterialConstants {
-  
-  // Note: These are final and cannot be changed.
 
   public static final Material red = new Material(
     new Vec3(0.3f,0,0),new Vec3(1,0,0));
@@ -23,8 +21,8 @@ public class MaterialConstants {
 
   public static final Material dullWhiteLightSource = new Material(
     new Vec3(0.2f,0.2f,0.2f),
-    new Vec3(0.4f,0.4f,0.4f),
-    new Vec3(0.4f,0.4f,0.4f),20);
+    new Vec3(0.5f,0.5f,0.5f),
+    new Vec3(1.0f,1.0f,1.0f),20);
 
   public static final Material brightWhiteLightSource = new Material(
     new Vec3(1,1,1),new Vec3(1,1,1),

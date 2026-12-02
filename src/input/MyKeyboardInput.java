@@ -4,7 +4,8 @@ import java.awt.event.*;
 
 public class MyKeyboardInput extends KeyAdapter {
     private Camera camera;
-    public static boolean spotOn = true; // added to allow toggling of the spotlight on and off
+    public static boolean spotOn = true; // added to allow toggling of the spotlight on and off with the 'L' key
+    public static boolean dim = false; // added to allow the spotlight to be dimmed when the 'K' key is pressed
 
     public MyKeyboardInput(Camera camera) {
         this.camera = camera;
@@ -24,6 +25,13 @@ public class MyKeyboardInput extends KeyAdapter {
         if (keyCode == KeyEvent.VK_L) {
             spotOn = !spotOn;
             return;
+        }
+
+        if (keyCode == KeyEvent.VK_K) {
+            if (spotOn) {
+                dim = !dim;
+                return;
+            }
         }
 
         if (e.getModifiersEx() == java.awt.event.InputEvent.SHIFT_DOWN_MASK) {

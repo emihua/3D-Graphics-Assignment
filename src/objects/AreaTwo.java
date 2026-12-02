@@ -105,6 +105,21 @@ public final class AreaTwo extends SceneObject {
         wallBottom = makeTexturedCube(gl, "a2WallBottom",
             placeObject(new Mat4(1), 0f, WINDOW_BOTTOM / 2f, BACK_WALL_Z, WINDOW_WIDTH, WINDOW_BOTTOM, THICKNESS),
             vShader, "wall1");
+
+        // Window frame
+        Material frameMat = new Material(new Vec3(1,1,1), new Vec3(1,1,1), new Vec3(0.1f,0.1f,0.1f), 16f);
+        frameMat.setDiffuseMap(textures.get("window"));
+        windowFrame = makePlane(gl, "windowFrame", 
+            placeObject(
+                new Mat4(1), 
+                Mat4Transform.rotateAroundX(90),
+                0f, 
+                WINDOW_BOTTOM + WINDOW_HEIGHT / 2f, 
+                BACK_FACE_Z, WINDOW_WIDTH, 
+                1f, 
+                WINDOW_HEIGHT
+            ),
+            vShader, frameMat);
     }
 
     public void render(GL3 gl) {
@@ -116,6 +131,7 @@ public final class AreaTwo extends SceneObject {
         wallRight.render(gl);
         wallTop.render(gl);
         wallBottom.render(gl);
+        windowFrame.render(gl);
     }
 
 }

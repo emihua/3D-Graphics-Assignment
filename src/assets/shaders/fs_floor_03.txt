@@ -1,0 +1,77 @@
+#version 330 core
+
+in vec3 aPos;
+in vec3 aNormal;
+in vec2 aTexCoord;
+
+out vec4 fragColor;
+
+uniform vec3 viewPos;
+uniform sampler2D diffuse_texture;
+uniform sampler2D specular_texture;
+
+struct Light {
+    vec3 position;
+    vec3 ambient;
+    vec3 diffuse;
+    vec3 specular;
+};
+uniform Light light;
+
+struct SpotLight {
+    vec3 position;
+    vec3 direction;
+    vec3 diffuse;
+    vec3 specular;
+    float cutOff;
+    float outerCutOff;
+};
+uniform SpotLight spot;
+
+struct Material {
+    vec3 ambient;
+    vec3 diffuse;
+    vec3 specular;
+    float shininess;
+};
+uniform Material material;
+
+const float TILE_SIZE = 3.0;
+const vec2 FLOOR_ORIGIN = vec2(-37.5, -15.0);
+
+void main() {
+    vec2 uv = (aPos.xz - FLOOR_ORIGIN) / TILE_SIZE;
+    vec2 tile = floor(uv);
+    vec2 f = fract(uv);
+    vec2 dx = dFdx(uv);
+    vec2 dy = dFdy(uv);
+    if (mod(tile.x + tile.y, 2.0) > 0.5) {
+        f  = vec2(f.y, 1.0 - f.x);
+        dx = vec2(dx.y, -dx.x);
+        dy = vec2(dy.y, -dy.x);
+    }
+    vec3 tex = textureGrad(diffuse_texture, f, dx, dy).rgb;
+    vec3 specMap = textureGrad(specular_texture, f, dx, dy).rgb;
+
+    vec3 norm = normalize(aNormal);
+    vec3 viewDir = normalize(viewPos - aPos);
+
+
+    // world light
+    vec3 lightDir = normalize(light.position - aPos);
+    vec3 reflectDir = reflect(-lightDir, norm);
+    vec3 ambient = light.ambient * material.ambient * tex;
+    vec3 diffuse = light.diffuse * max(dot(norm, lightDir), 0.0) * material.diffuse * tex;
+    vec3 specular = light.specular * pow(max(dot(viewDir, reflectDir), 0.0), material.shininess) * material.specular * specMap;
+
+    // spotlight
+    vec3 spotDir = normalize(spot.position - aPos);
+    float theta = dot(spotDir, normalize(-spot.direction));
+    float intensity = clamp((theta - spot.outerCutOff) / (spot.cutOff - spot.outerCutOff), 0.0, 1.0);
+    vec3 spotReflect = reflect(-spotDir, norm);
+    vec3 spotDiffuse = spot.diffuse * max(dot(norm, spotDir), 0.0) * material.diffuse * tex;
+    vec3 spotSpecular = spot.specular * pow(max(dot(viewDir, spotReflect), 0.0), material.shininess) * material.specular * specMap;
+    vec3 spotLight = (spotDiffuse + spotSpecular) * intensity;
+
+    fragColor = vec4(ambient + diffuse + specular + spotLight, 1.0);
+}

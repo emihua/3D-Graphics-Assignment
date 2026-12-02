@@ -160,7 +160,10 @@ public class Statue extends SceneObject{
         // Update the spotlight position and direction to match the bulb
         if (spot != null) {
             if (MyKeyboardInput.spotOn) {
-                spot.setBrightness(1f);
+                spot.setBrightness(0.6f);
+                if (MyKeyboardInput.dim) {
+                    spot.setBrightness(0.2f);
+                }
             } else {
                 spot.setBrightness(0f);
             }

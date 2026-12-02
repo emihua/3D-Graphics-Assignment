@@ -1,7 +1,6 @@
 /**
  * Main class for COM3503 assignment
  * @author Emily Huang
- * @version 1.0 (02/11/2026)
  */
 
 import java.awt.*;

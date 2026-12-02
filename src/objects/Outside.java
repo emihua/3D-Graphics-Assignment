@@ -23,7 +23,7 @@ public final class Outside extends SceneObject{
 
     private Butterfly[] butterflies;
 
-    private Model back, left, right, top, bottom, windowFrame, statue, frontGrass1, 
+    private Model back, left, right, top, bottom, statue, frontGrass1, 
         frontGrass2, frontGrass3, backTree1, backTree2, backTree3, backgrass1, backgrass2;
 
     public Outside (
@@ -63,8 +63,6 @@ public final class Outside extends SceneObject{
             winCenterX, topY, midZ, Mat4Transform.rotateAroundX(180), boxW, boxD);
         bottom = makePlane(gl, "outGround", "out_floor",
             winCenterX, groundY, midZ, Mat4Transform.rotateAroundX(0), boxW, boxD);
-
-        windowFrame = makeWindowFrame(gl, winCenterX, winCenterY, frontZ + 0.3f, winWidth, winHeight);
         
         // Statue
         float statueH = 14f;                  
@@ -138,19 +136,6 @@ public final class Outside extends SceneObject{
         return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
     }
 
-    private Model makeWindowFrame(GL3 gl, float cx, float cy, float cz, float w, float h) {
-        Mat4 m = Mat4.multiply(
-            Mat4Transform.translate(cx, cy, cz),
-            Mat4.multiply(Mat4Transform.rotateAroundX(90), Mat4Transform.scale(w, 1f, h)));
-
-        Mesh mesh = new Mesh(gl, Plane.vertices.clone(), Plane.indices.clone());
-        Shader frameShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_window.txt");
-        Material material = new Material(
-            new Vec3(1f, 1f, 1f), new Vec3(1f, 1f, 1f), new Vec3(0.3f, 0.3f, 0.3f), 0.0f);
-        material.setDiffuseMap(textures.get("window"));
-        return new Model("windowFrame", mesh, m, frameShader, material, new Renderer(), light, camera);
-    }
-
     public void update(double time) {
         for (Butterfly b : butterflies) b.update(time);
     }
@@ -161,7 +146,6 @@ public final class Outside extends SceneObject{
         right.render(gl);
         top.render(gl);
         bottom.render(gl);
-        windowFrame.render(gl);
         statue.render(gl);
         frontGrass1.render(gl);
         frontGrass2.render(gl);
