@@ -13,7 +13,6 @@ import com.jogamp.opengl.*;
  * height and direction. 
  * 
  * @author Emily Huang
- * @version 1.0 (20.11.26)
  */
 public final class Butterfly extends SceneObject {
     

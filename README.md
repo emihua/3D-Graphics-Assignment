@@ -8,8 +8,6 @@ To run from terminal:
   jc Robbie.java  
   j Robbie  
 
-  All textures used in this project have been digitally drawn by me using Procreate and Aseprite.
-
 ## User Interface
 
 ### Movement
@@ -26,5 +24,9 @@ To turn on/off the world light press the 'M' key (not implemented yet)
 ### Robot controls
 To start the robot press the 'O' key. (not implemented yet)
 To pause the robot press the 'P' key. (not implemented yet)
+
+
+## Textures
+All textures used in this project have been digitally drawn by myself using Procreate.
 
 
