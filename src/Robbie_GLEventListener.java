@@ -234,4 +234,6 @@ public class Robbie_GLEventListener implements GLEventListener {
         randoms[i] = (float)Math.random();
         }
     }
+
+    
 }

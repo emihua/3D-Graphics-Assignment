@@ -13,7 +13,6 @@ import com.jogamp.opengl.util.texture.Texture;
  * The flooring is made up of a repeating marble lattice pattern. 
  * 
  * @author Emily Huang 
- * Last edit: 22.11.2026
  * 
  */
 
@@ -37,5 +36,6 @@ public final class AreaThree extends SceneObject {
     public void setSpotLight(Light spot) {
         statue.setSpotLight(spot);
     }
+
     
 }

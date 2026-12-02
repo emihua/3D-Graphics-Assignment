@@ -27,6 +27,7 @@ public class Statue extends SceneObject{
     private static final float BULB_W = 0.6f;
     private static final float BULB_H = 0.6f;
     private static final float BULB_D = 1.6f;
+    private boolean spotOn = true;
 
     // Statue and spotlight animation: 
     private static final float SQUASH_AMOUNT = 0.05f;
@@ -155,10 +156,14 @@ public class Statue extends SceneObject{
         bulbDirection.setTransform(Mat4.multiply(
             Mat4Transform.rotateAroundY(sweep),
             Mat4Transform.rotateAroundX(BULB_TILT)));
-        
 
         // Update the spotlight position and direction to match the bulb
         if (spot != null) {
+            if (MyKeyboardInput.spotOn) {
+                spot.setBrightness(1f);
+            } else {
+                spot.setBrightness(0f);
+            }
             float bulbY = (BODY_H - CUTOFF) * sy - LAMP_SINK + STALK_H;
             spot.setPosition(new Vec3(position.x, position.y + bulbY, position.z));
 
@@ -180,11 +185,27 @@ public class Statue extends SceneObject{
 
     public void render(GL3 gl) {
         bulbShader.use(gl);
-        bulbShader.setFloat(gl, "glow", spot != null ? spot.getBrightness() : 0f);
+        float glow = 0f;
+        if (MyKeyboardInput.spotOn && spot != null) {
+            glow = spot.getBrightness();
+        }
+        bulbShader.setFloat(gl, "glow", glow);
         root.draw(gl);
     }
 
     public void setSpotLight(Light spot) {
         this.spot = spot;
+    }
+
+    public void toggleSpot() {
+        spotOn = !spotOn;
+    }
+
+    public void setSpotOn(boolean on) {
+        spotOn = on;
+    }
+
+    public boolean isSpotOn() {
+        return spotOn;
     }
 }
