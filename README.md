@@ -7,3 +7,7 @@ To run from terminal:
   j Robbie  
 
   All textures used in this project have been digitally drawn by me using Procreate and Aseprite.
+
+
+## Spotlight toggle
+To turn on/off the spotlight press the 'L' key.
