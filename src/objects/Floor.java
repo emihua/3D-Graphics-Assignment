@@ -28,7 +28,7 @@ public final class Floor extends SceneObject {
         super(light, camera, textures);
 
         Shader woodShader   = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_floor_01.txt");
-        Shader plainShader  = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_cube_01.txt");
+        Shader plainShader  = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_standard_d.txt");
         Shader marbleShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_floor_03.txt");
 
 
@@ -36,13 +36,13 @@ public final class Floor extends SceneObject {
 
         // First area: wooden lattice flooring
         floors[0] = makeTexturedCube(gl, "floorRoom1", sectionMatrix(modelMatrix, 0), woodShader, "wood");
-        floors[0].getMaterial().setSpecular(0.5f, 0.5f, 0.5f);
-        floors[0].getMaterial().setShininess(50f);
+        floors[0].getMaterial().setSpecular(0.6f, 0.6f, 0.6f);
+        floors[0].getMaterial().setShininess(60f);
         
         // Second area: grassy stone
-        floors[1] = makePlainCube(gl, "floorRoom2", sectionMatrix(modelMatrix, 1),
-            new Vec3(0.6f, 0.6f, 0.6f), plainShader);floors[1] = makePlainCube(gl, "floorRoom2", sectionMatrix(modelMatrix, 1),
-            new Vec3(0.6f, 0.6f, 0.6f), plainShader);
+        floors[1] = makeTexturedCube(gl, "floorRoom2", sectionMatrix(modelMatrix, 1), plainShader, "stone");
+        floors[1].getMaterial().setSpecular(0.1f, 0.1f, 0.1f);
+        floors[1].getMaterial().setShininess(1f);
         
         // Third room: marble tile flooring with specular map
         floors[2] = makeTexturedCube(gl, "floorRoom3", sectionMatrix(modelMatrix, 2), marbleShader, "tile");
