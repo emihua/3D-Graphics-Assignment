@@ -78,7 +78,7 @@ public class Robbie_GLEventListener implements GLEventListener {
     private Outside outside;
     private AreaTwo areaTwo; 
     private AreaThree areaThree;
-    // robot - last oneeeee
+    private Robot robbie;
 
     private TextureLibrary textures;
 
@@ -109,6 +109,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         rightWall.render(gl);
         backLeft.render(gl);
         backRight.render(gl);
+        robbie.render(gl);
 
         // Area 1:
         leftWall.render(gl);
@@ -195,6 +196,9 @@ public class Robbie_GLEventListener implements GLEventListener {
 
         areaThree = new AreaThree(gl, light, camera, textures);
         areaThree.setSpotLight(spotLight);
+
+        robbie = new Robot(gl, light, camera, textures);
+        robbie.setPosition(-20f, 5f);
     }
 
     // Helper method to create a cube.

@@ -1,48 +1,218 @@
 package objects;
 
-import gmaths.*;
-import input.*;
 import model.*;
+import input.*;
+import gmaths.*;
 import com.jogamp.opengl.*;
 
 /**
+ * Robot scene graph
  * 
- * Robot which moves through the scene. 
- * It is inspired by a combination of the robot from WALL-E and a rabbit.
- * This robot starts in area 1 and is asleep until the user presses the 'O' key to start the animation. 
- * In area 1, it moves slowly towards the phone, which lights up when the robot is near to open a new message onto the screen. 
- * After viewing the message, the robot moves to area 2, it is happy and looks around outside the window taking in the view. 
- * Finally it moves to area 3, where it curiously looks at the statue and tries to follow the spotlight?? when it gets close to the statue and the statues face changes, the robot blushes and runs away.
- * Once the robot has left the statue, it resets back to area 1 and the user may play the animation again.
- * At any time, the animation may be paused by pressing the 'P' key and resumed by pressing 'P' again.
- * The animation may also be reset at any time by pressing the 'R' key.
+ * Robot is made entirely of spheres. This includes a body, head, tail, eyes, antenna, ears and a visor for the eyes. 
+ * The robot performs the following movements:
+ * - A: robot is sleeping and wakes up when user presses the 'O' key, this starts the animation sequence.
+ * - B: robot slowly rolls towards the phone, the phone lights up when the robot is close enough. The robot reads the message on the phone. 
+ * - C: robot moves away, towards the window in area 2, it looks out the window and admires the view. 
+ * - D: robot heads towards area 3
+ * - E: rbot interacts with the statue, the statue reacts to the robot and the robot becomes scared and hurries away. 
+ * - F: robot moves to the back of area 3, then the robot appears back in the starting position in area 1.
  * 
  * @author Emily Huang
  */
+public final class Robot extends SceneObject {
 
-// public class Robot extends SceneObject{
+    private static final float TAIL_R = 0.33f; 
 
-//     // Robot body parts: 
-//     private static final float BODY_W = 1.5f;
-//     private static final float BODY_H = 2.5f;
-//     private static final float BODY_D = 1.5f;
+    private static final float BODY_W = 3.5f, BODY_H = 3.6f, BODY_D = 3.5f;
 
-//     private static final float HEAD_W = 1.5f;
-//     private static final float HEAD_H = 1.5f;
-//     private static final float HEAD_D = 1.5f;
+    private static final float HEAD_W = 3.2f, HEAD_H = 2.5f, HEAD_D = 2.5f;
+    private static final float VISOR_W = HEAD_W * 0.75f, VISOR_H = HEAD_H * 0.65f, VISOR_D = HEAD_D * 0.5f;
+    private static final float EYE_W = 0.6f, EYE_H = 0.77f, EYE_D = 0.25f;
+    private static final float EAR_W = 0.35f, EAR_H = 3.2f, EAR_D = 1.1f;
+    private static final float STALK_W = 0.07f, STALK_H = 0.4f, SPROUT_R = 0.2f;
 
-//     private static final float EYE_W = 0.3f;
-//     private static final float EYE_H = 0.3f;
-//     private static final float EYE_D = 0.1f;
+    private static final float VISOR_Z = HEAD_D * 0.3f;
+    private static final float EYE_X = 0.65f; // eyes either side of the middle
+    private static final float EYE_Y = 0.05f;
+    private static final float EYE_Z = VISOR_Z + VISOR_D / 2f * 0.75f; // on the visor's surface
+    private static final float EYE_TURN = 15f; // eyes angled to follow the visor's curve
+    private static final float EAR_X = HEAD_W / 2f * 0.8f; // ear hinges at the sides of the head
+    private static final float EAR_Y = HEAD_H / 2f * 0.6f; 
 
-//     private static final float EAR_W = 0.3f;
-//     private static final float EAR_H = 0.3f;
-//     private static final float EAR_D = 0.1f;
+    private SGNode root;
+    private SGTransformNode move, tailSpin, lean, headTilt;
+    private SGTransformNode eyeL, eyeR, earL, earR;
 
-//     private static final float ARM_W = 0.3f;
-//     private static final float ARM_H = 1.5f;
-//     private static final float ARM_D = 0.3f;
+    private float posX = 0f, posZ = 0f, heading = 0f; // position on the floor and facing direction
+    private float tailRoll = 0f; // tail spin 
+    private float leanForward = 0f, leanSide = 0f;// whole robot, about the tail
+    private float headForward = 0f, headSide = 0f; // head, about the neck
+    private float eyeOffsetX = 0f, eyeOffsetY = 0f;// eyes slide relative to the head
+    private float earDroopL = 160f, earDroopR = 160f; // 0 = straight up, 180 = hanging straight down
 
-//     private static final float TAIL_R = 1.0f; // Rolls around on the tail, so radius is used instead of width/height/depth
-    
-// }
+    public Robot(GL3 gl, Light light, Camera camera, TextureLibrary textures) {
+        super(light, camera, textures);
+
+        Shader texShader   = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_window.txt");
+        Shader plainShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_cube_01.txt");
+
+        Model body = makeTexturedSphere(gl, "robotBody", new Mat4(1), texShader, "temp");
+        Model head = makeTexturedSphere(gl, "robotHead", new Mat4(1), texShader, "temp");
+        Model tail = makeTexturedSphere(gl, "robotTail", new Mat4(1), texShader, "temp");
+
+        Model visor = makePlainSphere(gl, "robotVisor", new Mat4(1),  new Vec3(0.08f, 0.08f, 0.12f), plainShader);
+        Model eye  = makePlainSphere(gl, "robotEye", new Mat4(1), new Vec3(0.55f, 0.9f, 1.0f), plainShader);
+        Model ear = makePlainSphere(gl, "robotEar", new Mat4(1), new Vec3(0.92f, 0.9f, 0.88f), plainShader); 
+        Model stalk = makePlainSphere(gl, "robotStalk", new Mat4(1), new Vec3(0.3f, 0.3f, 0.3f), plainShader);
+        Model sprout = makePlainSphere(gl, "robotSprout", new Mat4(1), new Vec3(0.4f, 0.75f, 0.35f), plainShader);
+
+        root = new SGNameNode("robot");
+        move = new SGTransformNode("move", new Mat4(1));
+
+        SGTransformNode tailPlace = new SGTransformNode("tailPlace", Mat4Transform.translate(0f, TAIL_R, 0f));
+        tailSpin = new SGTransformNode("tailSpin", new Mat4(1));
+        SGTransformNode tailShape = new SGTransformNode("tailShape",
+            Mat4Transform.scale(TAIL_R * 2f, TAIL_R * 2f, TAIL_R * 2f));
+
+        lean = new SGTransformNode("lean", new Mat4(1));
+
+        SGTransformNode bodyPlace = new SGTransformNode("bodyPlace",
+            Mat4Transform.translate(0f, TAIL_R * 0.2f + BODY_H / 2f, 0f));
+        SGTransformNode bodyShape = new SGTransformNode("bodyShape",
+            placeObject(new Mat4(1), Mat4Transform.rotateAroundY(180), 0f, 0f, 0f, BODY_W, BODY_H, BODY_D));
+
+        SGTransformNode neck = new SGTransformNode("neck",
+            Mat4Transform.translate(0f, BODY_H / 2f * 0.75f, 0f));
+        headTilt = new SGTransformNode("headTilt", new Mat4(1));
+        SGTransformNode headPlace = new SGTransformNode("headPlace",
+            Mat4Transform.translate(0f, HEAD_H / 2f * 0.75f, 0f));
+        SGTransformNode headShape = new SGTransformNode("headShape",
+            placeObject(new Mat4(1), Mat4Transform.rotateAroundY(180), 0f, 0f, 0f, HEAD_W, HEAD_H, HEAD_D));
+
+        SGTransformNode visorShape = new SGTransformNode("visorShape",
+            placeObject(new Mat4(1), 0f, 0f, VISOR_Z, VISOR_W, VISOR_H, VISOR_D));
+
+        // eyes
+        eyeL = new SGTransformNode("eyeL", new Mat4(1));
+        eyeR = new SGTransformNode("eyeR", new Mat4(1));
+        SGTransformNode eyeLShape = new SGTransformNode("eyeLShape",
+            placeObject(new Mat4(1),
+                Mat4Transform.rotateAroundY(-EYE_TURN),
+                0f, 0f, 0f, EYE_W, EYE_H, EYE_D));
+        SGTransformNode eyeRShape = new SGTransformNode("eyeRShape",
+            placeObject(new Mat4(1),
+                Mat4Transform.rotateAroundY(EYE_TURN),
+                0f, 0f, 0f, EYE_W, EYE_H, EYE_D));
+
+        // ears
+        SGTransformNode earLHinge = new SGTransformNode("earLHinge", Mat4Transform.translate(-EAR_X, EAR_Y, 0f));
+        earL = new SGTransformNode("earL", new Mat4(1));
+        SGTransformNode earLShape = new SGTransformNode("earLShape",
+            placeObject(new Mat4(1), 0f, EAR_H / 2f, 0f, EAR_W, EAR_H, EAR_D));
+
+        SGTransformNode earRHinge = new SGTransformNode("earRHinge", Mat4Transform.translate(EAR_X, EAR_Y, 0f));
+        earR = new SGTransformNode("earR", new Mat4(1));
+        SGTransformNode earRShape = new SGTransformNode("earRShape",
+            placeObject(new Mat4(1), 0f, EAR_H / 2f, 0f, EAR_W, EAR_H, EAR_D));
+
+        // antenna
+        SGTransformNode antennaBase = new SGTransformNode("antennaBase",
+            Mat4Transform.translate(0f, HEAD_H / 2f * 0.95f, 0f));
+        SGTransformNode stalkShape = new SGTransformNode("stalkShape",
+            placeObject(new Mat4(1), 0f, STALK_H / 2f, 0f, STALK_W, STALK_H, STALK_W));
+        SGTransformNode sproutShape = new SGTransformNode("sproutShape",
+            placeObject(new Mat4(1), 0f, STALK_H, 0f, SPROUT_R * 2f, SPROUT_R * 1.4f, SPROUT_R * 2f));
+
+        root.addChild(move);
+            move.addChild(tailPlace);
+                tailPlace.addChild(tailSpin);
+                    tailSpin.addChild(tailShape);
+                        tailShape.addChild(new SGModelNode("tail", tail));
+                tailPlace.addChild(lean);
+                    lean.addChild(bodyPlace);
+                        bodyPlace.addChild(bodyShape);
+                            bodyShape.addChild(new SGModelNode("body", body));
+                        bodyPlace.addChild(neck);
+                            neck.addChild(headTilt);
+                                headTilt.addChild(headPlace);
+                                    headPlace.addChild(headShape);
+                                        headShape.addChild(new SGModelNode("head", head));
+                                    headPlace.addChild(visorShape);
+                                        visorShape.addChild(new SGModelNode("visor", visor));
+                                    headPlace.addChild(eyeL);
+                                        eyeL.addChild(eyeLShape);
+                                            eyeLShape.addChild(new SGModelNode("eyeL", eye));
+                                    headPlace.addChild(eyeR);
+                                        eyeR.addChild(eyeRShape);
+                                            eyeRShape.addChild(new SGModelNode("eyeR", eye));
+                                    headPlace.addChild(earLHinge);
+                                        earLHinge.addChild(earL);
+                                            earL.addChild(earLShape);
+                                                earLShape.addChild(new SGModelNode("earL", ear));
+                                    headPlace.addChild(earRHinge);
+                                        earRHinge.addChild(earR);
+                                            earR.addChild(earRShape);
+                                                earRShape.addChild(new SGModelNode("earR", ear));
+                                    headPlace.addChild(antennaBase);
+                                        antennaBase.addChild(stalkShape);
+                                            stalkShape.addChild(new SGModelNode("stalk", stalk));
+                                        antennaBase.addChild(sproutShape);
+                                            sproutShape.addChild(new SGModelNode("sprout", sprout));
+        applyPose();
+    }
+
+    private void applyPose() {
+        Mat4 m = Mat4Transform.translate(posX, 0f, posZ);
+        move.setTransform(Mat4.multiply(m, Mat4Transform.rotateAroundY(heading)));
+
+        tailSpin.setTransform(Mat4Transform.rotateAroundX(tailRoll));
+
+        lean.setTransform(Mat4.multiply(
+            Mat4Transform.rotateAroundX(leanForward), Mat4Transform.rotateAroundZ(-leanSide)));
+        headTilt.setTransform(Mat4.multiply(
+            Mat4Transform.rotateAroundX(headForward), Mat4Transform.rotateAroundZ(-headSide)));
+
+        eyeL.setTransform(Mat4Transform.translate(-EYE_X + eyeOffsetX, EYE_Y + eyeOffsetY, EYE_Z));
+        eyeR.setTransform(Mat4Transform.translate( EYE_X + eyeOffsetX, EYE_Y + eyeOffsetY, EYE_Z));
+
+        earL.setTransform(Mat4Transform.rotateAroundZ( earDroopL));
+        earR.setTransform(Mat4Transform.rotateAroundZ(-earDroopR));
+
+        root.update();
+    }
+
+    public void setPosition(float x, float z) { 
+        posX = x; posZ = z; applyPose(); 
+    }
+
+    public void setHeading(float degrees) { 
+        heading = degrees; applyPose(); 
+    }
+
+    public void setTailRoll(float degrees) { tailRoll = degrees; applyPose(); }
+
+    public void setLean(float forward, float side) { 
+        leanForward = forward; leanSide = side; applyPose(); 
+    }
+
+    public void setHeadTilt(float forward, float side) { 
+        headForward = forward; headSide = side; applyPose(); 
+    }
+
+    public void setEyeOffset(float dx, float dy) {
+        eyeOffsetX = dx; eyeOffsetY = dy; applyPose(); 
+    }
+
+    public void setEars(float droopLeft, float droopRight) {
+        earDroopL = droopLeft; earDroopR = droopRight; applyPose(); 
+    }
+
+
+    public void update(double time) {
+        // animation goes here later
+    }
+
+    public void render(GL3 gl) {
+        root.draw(gl);
+    }
+}

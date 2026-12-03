@@ -55,7 +55,7 @@ public abstract class SceneObject {
     }
 
     // helper method to create a textured sphere
-        protected Model makeTexturedSphere(GL3 gl, String name, Mat4 m, Shader shader, String diffuseName) {
+    protected Model makeTexturedSphere(GL3 gl, String name, Mat4 m, Shader shader, String diffuseName) {
         Material material = new Material(
             new Vec3(1f, 1f, 1f),
             new Vec3(1f, 1f, 1f),
@@ -64,6 +64,13 @@ public abstract class SceneObject {
         );
         material.setDiffuseMap(textures.get(diffuseName));
         Mesh mesh = new Mesh(gl, Sphere.vertices, Sphere.indices);
+        return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
+    }
+
+    // helper method to make a plain sphere
+    protected Model makePlainSphere(GL3 gl, String name, Mat4 m, Vec3 colour, Shader shader) {
+        Mesh mesh = new Mesh(gl, Sphere.vertices, Sphere.indices);
+        Material material = new Material(colour, colour, new Vec3(0.2f, 0.2f, 0.2f), 32f);
         return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
     }
 

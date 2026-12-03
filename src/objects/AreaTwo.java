@@ -118,7 +118,7 @@ public final class AreaTwo extends SceneObject {
                 BACK_FACE_Z, WINDOW_WIDTH, 
                 1f, 
                 WINDOW_HEIGHT
-            ),
+            ),  
             vShader, frameMat);
     }
 
