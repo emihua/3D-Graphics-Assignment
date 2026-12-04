@@ -1,0 +1,73 @@
+#version 330 core
+
+in vec3 aPos;
+in vec3 aNormal;
+in vec2 aTexCoord;
+
+out vec4 fragColor;
+
+uniform vec3 viewPos;
+uniform sampler2D diffuse_texture;
+uniform sampler2D specular_texture;
+uniform sampler2D emission_texture;
+
+uniform int useDiffuseMap;
+uniform int useSpecularMap;
+uniform int useEmissionMap;
+
+struct Light {
+  vec3 position;
+  vec3 ambient;
+  vec3 diffuse;
+  vec3 specular;
+};
+uniform Light light;
+
+struct SpotLight {
+  vec3 position;
+  vec3 direction;
+  vec3 diffuse;
+  vec3 specular;
+  float cutOff;
+  float outerCutOff;
+};
+uniform SpotLight spot;
+
+struct Material {
+  vec3 ambient;
+  vec3 diffuse;
+  vec3 specular;
+  vec3 emission;
+  float shininess;
+};
+uniform Material material;
+
+void main() {
+  vec3 baseColour = (useDiffuseMap == 1) ? texture(diffuse_texture, aTexCoord).rgb : vec3(1.0);
+  
+  vec3 specMask = (useSpecularMap == 1) ? texture(specular_texture, aTexCoord).rgb : vec3(1.0);
+  
+  vec3 emission = (useEmissionMap == 1) ? texture(emission_texture, aTexCoord).rgb : material.emission;
+
+  vec3 norm = normalize(aNormal);
+  vec3 viewDir = normalize(viewPos - aPos);
+
+  // world light
+  vec3 lightDir = normalize(light.position - aPos);
+  vec3 reflectDir = reflect(-lightDir, norm);
+  float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
+  vec3 ambient  = light.ambient * material.ambient * baseColour;
+  vec3 diffuse  = light.diffuse * max(dot(norm, lightDir), 0.0) * material.diffuse * baseColour;
+  vec3 specular = light.specular * spec * material.specular * specMask;
+
+  // spotlight
+  vec3 spotDir = normalize(spot.position - aPos);
+  float theta = dot(spotDir, normalize(-spot.direction));
+  float intensity = clamp((theta - spot.outerCutOff) / (spot.cutOff - spot.outerCutOff), 0.0, 1.0);
+  vec3 spotReflect = reflect(-spotDir, norm);
+  float spotSpec = pow(max(dot(viewDir, spotReflect), 0.0), material.shininess);
+  vec3 spotLight = (spot.diffuse * max(dot(norm, spotDir), 0.0) * material.diffuse * baseColour
+                  + spot.specular * spotSpec * material.specular * specMask) * intensity;
+
+  fragColor = vec4(ambient + diffuse + specular + spotLight + emission, 1.0);
+}

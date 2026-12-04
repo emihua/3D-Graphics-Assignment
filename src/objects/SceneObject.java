@@ -78,6 +78,11 @@ public abstract class SceneObject {
         return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
     }
 
+    protected Model makePlainSphere(GL3 gl, String name, Mat4 m, Material material, Shader shader) {
+        Mesh mesh = new Mesh(gl, Sphere.vertices, Sphere.indices);
+        return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
+    }
+
     // helper method to first scale, then rotate, then translate an object
     protected Mat4 placeObject(Mat4 parent, Mat4 rotation, float tx, float ty, float tz, float sx, float sy, float sz) {
         return Mat4.multiply(

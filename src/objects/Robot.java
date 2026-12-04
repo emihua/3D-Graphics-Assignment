@@ -27,15 +27,16 @@ public final class Robot extends SceneObject {
 
     private static final float HEAD_W = 3.2f, HEAD_H = 2.5f, HEAD_D = 2.5f;
     private static final float VISOR_W = HEAD_W * 0.75f, VISOR_H = HEAD_H * 0.65f, VISOR_D = HEAD_D * 0.5f;
-    private static final float EYE_W = 0.6f, EYE_H = 0.77f, EYE_D = 0.25f;
+    private static final float EYE_W = 0.6f, EYE_H = 0.77f, EYE_D = 0.15f;
     private static final float EAR_W = 0.35f, EAR_H = 3.2f, EAR_D = 1.1f;
-    private static final float STALK_W = 0.07f, STALK_H = 0.4f, SPROUT_R = 0.2f;
+    private static final float STALK_W = 0.1f, STALK_H = 0.27f, SPROUT_R = 0.15f;
 
     private static final float VISOR_Z = HEAD_D * 0.3f;
     private static final float EYE_X = 0.65f; // eyes either side of the middle
     private static final float EYE_Y = 0.05f;
-    private static final float EYE_Z = VISOR_Z + VISOR_D / 2f * 0.75f; // on the visor's surface
-    private static final float EYE_TURN = 15f; // eyes angled to follow the visor's curve
+    private static final float EYE_Z = VISOR_Z + VISOR_D / 2f * 0.74f; // on the visor's surface
+    private static final float EYE_TURN = 18f; // eyes angled to follow the visor's curve
+    private static final float EYE_TILT = 4f; // to follow visor curve
     private static final float EAR_X = HEAD_W / 2f * 0.8f; // ear hinges at the sides of the head
     private static final float EAR_Y = HEAD_H / 2f * 0.6f; 
 
@@ -54,17 +55,17 @@ public final class Robot extends SceneObject {
         super(light, camera, textures);
 
         Shader texShader   = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_window.txt");
-        Shader plainShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_cube_01.txt");
+        Shader plainShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_robot.txt");
 
         Model body = makeTexturedSphere(gl, "robotBody", new Mat4(1), texShader, "temp");
         Model head = makeTexturedSphere(gl, "robotHead", new Mat4(1), texShader, "temp");
         Model tail = makeTexturedSphere(gl, "robotTail", new Mat4(1), texShader, "temp");
 
-        Model visor = makePlainSphere(gl, "robotVisor", new Mat4(1),  new Vec3(0.08f, 0.08f, 0.12f), plainShader);
-        Model eye  = makePlainSphere(gl, "robotEye", new Mat4(1), new Vec3(0.55f, 0.9f, 1.0f), plainShader);
-        Model ear = makePlainSphere(gl, "robotEar", new Mat4(1), new Vec3(0.92f, 0.9f, 0.88f), plainShader); 
-        Model stalk = makePlainSphere(gl, "robotStalk", new Mat4(1), new Vec3(0.3f, 0.3f, 0.3f), plainShader);
-        Model sprout = makePlainSphere(gl, "robotSprout", new Mat4(1), new Vec3(0.4f, 0.75f, 0.35f), plainShader);
+        Model visor = makePlainSphere(gl, "robotVisor", new Mat4(1),  MaterialConstants.robotVisor, plainShader);
+        Model eye  = makePlainSphere(gl, "robotEye", new Mat4(1), MaterialConstants.robotEye, plainShader);
+        Model ear = makePlainSphere(gl, "robotEar", new Mat4(1), MaterialConstants.robotMetal, plainShader); 
+        Model stalk = makePlainSphere(gl, "robotStalk", new Mat4(1), MaterialConstants.robotMetal, plainShader);
+        Model sprout = makePlainSphere(gl, "robotSprout", new Mat4(1), MaterialConstants.antennaOn, plainShader);
 
         root = new SGNameNode("robot");
         move = new SGTransformNode("move", new Mat4(1));
@@ -97,11 +98,11 @@ public final class Robot extends SceneObject {
         eyeR = new SGTransformNode("eyeR", new Mat4(1));
         SGTransformNode eyeLShape = new SGTransformNode("eyeLShape",
             placeObject(new Mat4(1),
-                Mat4Transform.rotateAroundY(-EYE_TURN),
+                Mat4.multiply(Mat4Transform.rotateAroundY(-EYE_TURN), Mat4Transform.rotateAroundX(-EYE_TILT)),
                 0f, 0f, 0f, EYE_W, EYE_H, EYE_D));
         SGTransformNode eyeRShape = new SGTransformNode("eyeRShape",
             placeObject(new Mat4(1),
-                Mat4Transform.rotateAroundY(EYE_TURN),
+                Mat4.multiply(Mat4Transform.rotateAroundY(EYE_TURN), Mat4Transform.rotateAroundX(-EYE_TILT)),
                 0f, 0f, 0f, EYE_W, EYE_H, EYE_D));
 
         // ears
