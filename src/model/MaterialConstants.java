@@ -36,18 +36,64 @@ public class MaterialConstants {
         32f
     );
 
+    // Walls of area 1 (cream)
     public static final Material creamWall = new Material (
         new Vec3(0.3f, 0.27f, 0.22f),
-        new Vec3(0.96f, 0.88f, 0.74f),
+        new Vec3(0.96f, 0.92f, 0.85f),
         new Vec3(0.15f, 0.15f, 0.15f),
+        16f
+    );
+
+    // Walls of area 3 (dark brown)
+    public static final Material darkBrownWall = new Material (
+        new Vec3(0.20f, 0.13f, 0.09f),
+        new Vec3(0.46f, 0.33f, 0.23f),
+        new Vec3(0.08f, 0.08f, 0.08f),
         8f
     );
 
-    public static final Material darkBrownWall = new Material (
-        new Vec3(0.12f, 0.07f, 0.04f),
-        new Vec3(0.23f, 0.14f, 0.09f),
+    // Shiny metal for robot Robbie
+    public static final Material robotMetal = new Material(
+        new Vec3(0.35f, 0.35f, 0.38f),
+        new Vec3(0.88f, 0.90f, 0.93f), 
+        new Vec3(0.85f, 0.85f, 0.90f),
+        64f
+    );
+
+    // robbie's antenna (off)
+    public static final Material antennaOff = new Material(
         new Vec3(0.08f, 0.08f, 0.08f),
+        new Vec3(0.22f, 0.22f, 0.24f),
+        new Vec3(0.2f, 0.2f, 0.2f),
+        new Vec3(0f, 0f, 0f),
         8f
+    );
+
+    // robbie's antenna (on)
+    public static final Material antennaOn = new Material(
+        new Vec3(0.2f, 0.2f, 0.2f),
+        new Vec3(0.8f, 0.92f, 1f),
+        new Vec3(1f, 1f, 1f),
+        new Vec3(0.5f, 0.75f, 1f),
+        64f
+    );
+
+    // robbie's antenna (red)
+    public static final Material antennaRed = new Material(
+        new Vec3(0.2f, 0.02f, 0.02f),
+        new Vec3(1f, 0.05f, 0.05f),
+        new Vec3(1f, 0.5f, 0.5f),
+        new Vec3(1f, 0.02f, 0.02f),
+        64f
+    );
+
+    // robbie's antenna (green)
+    public static final Material antennaGreen = new Material(
+        new Vec3(0.02f, 0.2f, 0.02f),
+        new Vec3(0.05f, 1f, 0.2f),
+        new Vec3(0.5f, 1f, 0.5f),
+        new Vec3(0.02f, 1f, 0.08f),
+        64f
     );
 
     // End of additional materials
