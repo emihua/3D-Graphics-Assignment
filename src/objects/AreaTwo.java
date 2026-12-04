@@ -9,33 +9,26 @@ import com.jogamp.opengl.util.texture.Texture;
 /**
  * 
  * Area 2: 
- * Contains 8 rectangular planes representing: 
+ * Made entirely of rectangular planes representing: 
  * 1. A window frame 
- * 2. Vines separating this area from the other two areas
+ * 2. Hanging vines separating this area from the other two areas
  * 3. Pillars next to the window
- * 4. Grass on the floor
+ * 4. Grass in random locations on the floor
  * 
  * @author Emily Huang
- * @version 1.0 (17/11/2026)
  */
 
 public final class AreaTwo extends SceneObject {
     private Model vine1, vine2, vine3, windowFrame, pillar1, pillar2, grass; 
 
-    private static final float ROOM_WIDTH  = 75f;
     private static final float ROOM_DEPTH  = 30f;
     private static final float WALL_HEIGHT = 25f;
     private static final float AREA_WIDTH = 25f;
     private static final float WINDOW_BOTTOM = 3f;
     private static final float WINDOW_HEIGHT = 20f;
-     private static final float WINDOW_WIDTH   = 18f;
+    private static final float WINDOW_WIDTH   = 18f;
     
-    private static final float BACK_WALL_Z = -ROOM_DEPTH / 2f;                 // centre of the back wall's thickness
-    private static final float WINDOW_TOP  = WINDOW_BOTTOM + WINDOW_HEIGHT;    // 22
-    private static final float TOP_HEIGHT  = WALL_HEIGHT - WINDOW_TOP;     
     private static final float BOUNDARY_X  = AREA_WIDTH / 2f;    // 3
-    private static final float SIDE_WIDTH  = BOUNDARY_X - WINDOW_WIDTH / 2f;   // 5
-
 
     private static final float THICKNESS = 0.3f;
     private static final float BACK_FACE_Z    = -ROOM_DEPTH / 2f + THICKNESS / 2f; 
