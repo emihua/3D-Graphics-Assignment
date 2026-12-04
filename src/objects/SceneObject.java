@@ -11,11 +11,10 @@ import input.*;
 
 /**
  * 
- * An abstract class for objects in the scene. This provides helper functions 
- * for creating cubes, spheres and planes. 
+ * An abstract class for objects in the scene. 
+ * Provides helper methods to create cubes, planes and spheres. 
  * 
- * @author Emily Huang emilyjiahuang@gmail.com
- * @version 1.0 (17/11/2026)
+ * @author Emily Huang 
  */
 
 public abstract class SceneObject {
@@ -45,6 +44,11 @@ public abstract class SceneObject {
     protected Model makePlainCube(GL3 gl, String name, Mat4 m, Vec3 colour, Shader shader) {
         Mesh mesh = new Mesh(gl, Cube.vertices, Cube.indices);
         Material material = new Material(colour, colour, new Vec3(0.2f, 0.2f, 0.2f), 32f);
+        return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
+    }
+
+    protected Model makePlainCube(GL3 gl, String name, Mat4 m, Material material, Shader shader) {
+        Mesh mesh = new Mesh(gl, Cube.vertices, Cube.indices);
         return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
     }
 

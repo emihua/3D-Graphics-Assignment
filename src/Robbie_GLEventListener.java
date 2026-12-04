@@ -13,13 +13,12 @@ import com.jogamp.opengl.util.glsl.*;
 import com.jogamp.opengl.util.texture.*;
 
 /**
+ * Listener class for the OpenGL window.
  * 
- * Robbie_GLEventListener
- * 
- * Template copied from materials provided from tutorial. 
+ * Template copied from tutorial materals provided by Dr Steve Maddock.
  * Rest of the code is my own and will be labelled. 
+ * TODO: label the code that is mine
  * @author Emily Huang
- * @version 1.0
  */
 
 public class Robbie_GLEventListener implements GLEventListener {
@@ -68,9 +67,7 @@ public class Robbie_GLEventListener implements GLEventListener {
     }
 
 
-    // SCENE: 
-    
-    private Model leftWall, rightWall, backLeft, backRight;
+    // Scene objects: 
     private Phone phone;
     private Floor floor; 
     private Light light;
@@ -79,6 +76,7 @@ public class Robbie_GLEventListener implements GLEventListener {
     private AreaTwo areaTwo; 
     private AreaThree areaThree;
     private Robot robbie;
+    private Walls wall;
 
     private TextureLibrary textures;
 
@@ -106,13 +104,10 @@ public class Robbie_GLEventListener implements GLEventListener {
         // General:
         light.render(gl);
         floor.render(gl);
-        rightWall.render(gl);
-        backLeft.render(gl);
-        backRight.render(gl);
+        wall.render(gl);
         robbie.render(gl);
 
         // Area 1:
-        leftWall.render(gl);
         phone.render(gl);
 
         // Area 2:
@@ -124,7 +119,6 @@ public class Robbie_GLEventListener implements GLEventListener {
 
         // Area 3:
         areaThree.render(gl);
-        rightWall.render(gl);
     }
 
     public void initialise(GL3 gl) {
@@ -154,27 +148,11 @@ public class Robbie_GLEventListener implements GLEventListener {
         light.setPosition(new Vec3(0f, 25f, 5f));
 
         spotLight = new Light(gl, camera);
-        spotLight.setMaterial(new Material(
-            new Vec3(0f, 0f, 0f), 
-            new Vec3(1f, 0.95f, 0.75f), 
-            new Vec3(1f, 0.95f, 0.75f), 
-            32f
-        ));
+        spotLight.setMaterial(MaterialConstants.spotLight);
 
         Renderer.spotLight = spotLight;
 
-        leftWall = makeWall(
-            gl, "leftWall", -ROOM_WIDTH / 2, WALL_HEIGHT / 2, 0, THICKNESS, WALL_HEIGHT, ROOM_DEPTH
-        );
-        rightWall = makeWall(
-            gl, "rightWall", ROOM_WIDTH / 2, WALL_HEIGHT / 2, 0, THICKNESS, WALL_HEIGHT, ROOM_DEPTH
-        );
-        backLeft  = makeWall(
-            gl, "backLeft",  -sideX, WALL_HEIGHT / 2, backZ, sideW, WALL_HEIGHT, THICKNESS
-        );
-        backRight = makeWall(
-            gl, "backRight",  sideX, WALL_HEIGHT / 2, backZ, sideW, WALL_HEIGHT, THICKNESS
-        );
+        wall = new Walls(gl, light, camera, textures);
 
         phone = new Phone(
             gl, light, camera, textures,
@@ -201,51 +179,9 @@ public class Robbie_GLEventListener implements GLEventListener {
         robbie.setPosition(-20f, 5f);
     }
 
-    // Helper method to create a cube.
-    private Model makeCube(GL3 gl, String name, Vec3 colour, Mat4 modelMatrix) {
-        Mesh mesh = new Mesh(gl, Cube.vertices, Cube.indices);
-        Shader shader = new Shader(
-            gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_cube_01.txt");
-        Material material = new Material(
-            colour, colour, new Vec3(0.2f, 0.2f, 0.2f), 32.0f);
-        return new Model(name, mesh, modelMatrix, shader, material, new Renderer(), light, camera);
-    }
-
-    // Method to create a sphere
-    private Model makeSphere(GL3 gl) {
-        Mesh mesh = new Mesh(gl, Sphere.vertices, Sphere.indices);
-        Shader shader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_cube_01.txt");
-        Vec3 colour = new Vec3(0.2f, 0.4f, 0.8f);
-        Material material = new Material(colour, colour, new Vec3(0.3f, 0.3f, 0.3f), 32.0f);
-        Mat4 m = Mat4.multiply(
-            Mat4Transform.translate(-3, 1, 2),
-            Mat4Transform.scale(2, 2, 2));
-        return new Model("sphere", mesh, m, shader, material, new Renderer(), light, camera);
-    }
-
-    private Model makeWall(GL3 gl, String name, float cx, float cy, float cz, float w, float h, float d) {
-        Mat4 m = Mat4.multiply(
-            Mat4Transform.translate(cx, cy, cz),
-            Mat4Transform.scale(w, h, d));
-        return makeCube(gl, name, new Vec3(0.8f, 0.8f, 0.8f), m);
-    }
-
-    //time
     private double startTime;
 
     private double getSeconds() {
         return System.currentTimeMillis()/1000.0;
-    }
-
-    private int NUM_RANDOMS = 1000;
-    private float[] randoms;
-    
-    private void createRandomNumbers() {
-        randoms = new float[NUM_RANDOMS];
-        for (int i=0; i<NUM_RANDOMS; ++i) {
-        randoms[i] = (float)Math.random();
-        }
-    }
-
-    
+    }   
 }

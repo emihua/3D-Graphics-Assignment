@@ -20,7 +20,7 @@ import com.jogamp.opengl.util.texture.Texture;
  */
 
 public final class AreaTwo extends SceneObject {
-    private Model vine1, vine2, vine3, windowFrame, pillar1, pillar2, grass, wallLeft, wallRight, wallTop, wallBottom; 
+    private Model vine1, vine2, vine3, windowFrame, pillar1, pillar2, grass; 
 
     private static final float ROOM_WIDTH  = 75f;
     private static final float ROOM_DEPTH  = 30f;
@@ -86,25 +86,7 @@ public final class AreaTwo extends SceneObject {
         pillar2 = makePlane(gl, "pillarRight",
             placeObject(new Mat4(1), rightRot, centreX, centreY, centreZ, panelWidth, 1f, PILLAR_HEIGHT),
             vShader, p2Mat);
-
-        // Back wall:
-        Vec3 wallColour = new Vec3(0.8f, 0.8f, 0.8f);
-        float sideX = WINDOW_WIDTH / 2f + SIDE_WIDTH / 2f;   // 10
-
-        wallLeft = makePlainCube(gl, "a2WallLeft",
-            placeObject(new Mat4(1), -sideX, WALL_HEIGHT / 2f, BACK_WALL_Z, SIDE_WIDTH, WALL_HEIGHT, THICKNESS),
-            wallColour, vShader);
-        wallRight = makePlainCube(gl, "a2WallRight",
-            placeObject(new Mat4(1),  sideX, WALL_HEIGHT / 2f, BACK_WALL_Z, SIDE_WIDTH, WALL_HEIGHT, THICKNESS),
-            wallColour, vShader);
-
-        // Stone wall
-        wallTop = makeTexturedCube(gl, "a2WallTop",
-            placeObject(new Mat4(1), 0f, WINDOW_TOP + TOP_HEIGHT / 2f, BACK_WALL_Z, WINDOW_WIDTH, TOP_HEIGHT, THICKNESS),
-            vShader, "wall1");
-        wallBottom = makeTexturedCube(gl, "a2WallBottom",
-            placeObject(new Mat4(1), 0f, WINDOW_BOTTOM / 2f, BACK_WALL_Z, WINDOW_WIDTH, WINDOW_BOTTOM, THICKNESS),
-            vShader, "wall1");
+        
 
         // Window frame
         Material frameMat = new Material(new Vec3(1,1,1), new Vec3(1,1,1), new Vec3(0.1f,0.1f,0.1f), 16f);
@@ -127,10 +109,6 @@ public final class AreaTwo extends SceneObject {
         vine2.render(gl);
         pillar1.render(gl);
         pillar2.render(gl);
-        wallLeft.render(gl);
-        wallRight.render(gl);
-        wallTop.render(gl);
-        wallBottom.render(gl);
         windowFrame.render(gl);
     }
 

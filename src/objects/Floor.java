@@ -7,10 +7,10 @@ import com.jogamp.opengl.*;
 import com.jogamp.opengl.util.texture.Texture;
 
 /**
- * Flooring for the 3 rooms. 
- * First room (left) has a wooden lattice flooring
- * Second room (middle) tbd*
- * Third room (right) marble repeating tile flooring, with specular map for shiny
+ * Flooring for the 3 areas. 
+ * First area (left) has a wooden lattice flooring
+ * Second area (middle) tbd*
+ * Third area (right) marble repeating tile flooring, with specular map for shiny
  * 
  * @author Emily Huang
  */
