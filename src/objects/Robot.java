@@ -39,17 +39,30 @@ public final class Robot extends SceneObject {
     private static final float EYE_TILT = 4f; // to follow visor curve
     private static final float EAR_X = HEAD_W / 2f * 0.8f; // ear hinges at the sides of the head
     private static final float EAR_Y = HEAD_H / 2f * 0.6f; 
+    private static final float NECK_Y = BODY_H / 2f * 0.75f; // height of the neck above the body's centre
 
     private SGNode root;
-    private SGTransformNode move, tailSpin, lean, headTilt;
+    private SGTransformNode move, tailSpin, lean, headTilt, breathe, neck;
     private SGTransformNode eyeL, eyeR, earL, earR;
+    private Model eye, sprout;
 
-    private float posX = 0f, posZ = 0f, heading = 0f; // position on the floor and facing direction
+
+    // starting position
+    private float posX = -33f, posZ = 8f, heading = 90f; // position on the floor and facing direction
     private float tailRoll = 0f; // tail spin 
     private float leanForward = 0f, leanSide = 0f;// whole robot, about the tail
     private float headForward = 0f, headSide = 0f; // head, about the neck
     private float eyeOffsetX = 0f, eyeOffsetY = 0f;// eyes slide relative to the head
+    private float eyeOpen = 1f;
     private float earDroopL = 160f, earDroopR = 160f; // 0 = straight up, 180 = hanging straight down
+    private float breathXZ = 1f, breathY = 1f; // body breathing scale
+
+    // ---------- animation state ----------
+    private boolean awake = false;  // false = sleeping until start() is called
+    private int stage = 0;          // 0 = A, 1 = B, ... 5 = F
+    private double stageStart = 0;  // time the current stage began
+    private double lastTime = 0;
+
 
     public Robot(GL3 gl, Light light, Camera camera, TextureLibrary textures) {
         super(light, camera, textures);
@@ -62,10 +75,10 @@ public final class Robot extends SceneObject {
         Model tail = makeTexturedSphere(gl, "robotTail", new Mat4(1), texShader, "temp");
 
         Model visor = makePlainSphere(gl, "robotVisor", new Mat4(1),  MaterialConstants.robotVisor, plainShader);
-        Model eye  = makePlainSphere(gl, "robotEye", new Mat4(1), MaterialConstants.robotEye, plainShader);
         Model ear = makePlainSphere(gl, "robotEar", new Mat4(1), MaterialConstants.robotMetal, plainShader); 
         Model stalk = makePlainSphere(gl, "robotStalk", new Mat4(1), MaterialConstants.robotMetal, plainShader);
-        Model sprout = makePlainSphere(gl, "robotSprout", new Mat4(1), MaterialConstants.antennaOn, plainShader);
+        sprout = makePlainSphere(gl, "robotSprout", new Mat4(1), MaterialConstants.antennaOff, plainShader);
+        eye = makePlainSphere(gl, "robotEye", new Mat4(1), MaterialConstants.robotEyeOff, plainShader);
 
         root = new SGNameNode("robot");
         move = new SGTransformNode("move", new Mat4(1));
@@ -79,11 +92,11 @@ public final class Robot extends SceneObject {
 
         SGTransformNode bodyPlace = new SGTransformNode("bodyPlace",
             Mat4Transform.translate(0f, TAIL_R * 0.2f + BODY_H / 2f, 0f));
+        breathe = new SGTransformNode("breathe", new Mat4(1));
+        
         SGTransformNode bodyShape = new SGTransformNode("bodyShape",
             placeObject(new Mat4(1), Mat4Transform.rotateAroundY(180), 0f, 0f, 0f, BODY_W, BODY_H, BODY_D));
-
-        SGTransformNode neck = new SGTransformNode("neck",
-            Mat4Transform.translate(0f, BODY_H / 2f * 0.75f, 0f));
+        neck = new SGTransformNode("neck", Mat4Transform.translate(0f, NECK_Y, 0f));
         headTilt = new SGTransformNode("headTilt", new Mat4(1));
         SGTransformNode headPlace = new SGTransformNode("headPlace",
             Mat4Transform.translate(0f, HEAD_H / 2f * 0.75f, 0f));
@@ -131,8 +144,9 @@ public final class Robot extends SceneObject {
                         tailShape.addChild(new SGModelNode("tail", tail));
                 tailPlace.addChild(lean);
                     lean.addChild(bodyPlace);
-                        bodyPlace.addChild(bodyShape);
-                            bodyShape.addChild(new SGModelNode("body", body));
+                        bodyPlace.addChild(breathe);
+                            breathe.addChild(bodyShape);
+                                bodyShape.addChild(new SGModelNode("body", body));
                         bodyPlace.addChild(neck);
                             neck.addChild(headTilt);
                                 headTilt.addChild(headPlace);
@@ -170,11 +184,19 @@ public final class Robot extends SceneObject {
 
         lean.setTransform(Mat4.multiply(
             Mat4Transform.rotateAroundX(leanForward), Mat4Transform.rotateAroundZ(-leanSide)));
+
+        
+        breathe.setTransform(Mat4Transform.scale(breathXZ, breathY, breathXZ));
+        neck.setTransform(Mat4Transform.translate(0f, NECK_Y * breathY, 0f));
+
         headTilt.setTransform(Mat4.multiply(
             Mat4Transform.rotateAroundX(headForward), Mat4Transform.rotateAroundZ(-headSide)));
 
-        eyeL.setTransform(Mat4Transform.translate(-EYE_X + eyeOffsetX, EYE_Y + eyeOffsetY, EYE_Z));
-        eyeR.setTransform(Mat4Transform.translate( EYE_X + eyeOffsetX, EYE_Y + eyeOffsetY, EYE_Z));
+        Mat4 eyeSquash = Mat4Transform.scale(1f, eyeOpen, 1f);
+        eyeL.setTransform(Mat4.multiply(
+            Mat4Transform.translate(-EYE_X + eyeOffsetX, EYE_Y + eyeOffsetY, EYE_Z), eyeSquash));
+        eyeR.setTransform(Mat4.multiply(
+            Mat4Transform.translate( EYE_X + eyeOffsetX, EYE_Y + eyeOffsetY, EYE_Z), eyeSquash));
 
         earL.setTransform(Mat4Transform.rotateAroundZ( earDroopL));
         earR.setTransform(Mat4Transform.rotateAroundZ(-earDroopR));
@@ -208,9 +230,101 @@ public final class Robot extends SceneObject {
         earDroopL = droopLeft; earDroopR = droopRight; applyPose(); 
     }
 
+    // Animation methods: 
+    public void start() {
+        if (!awake) {
+            awake = true;
+            stage = 0;
+            stageStart = lastTime;
+        }
+    }
+
+    // Moves on to the next stage (called by each stage when it finishes)
+    private void nextStage(double time) {
+        stage++;
+        stageStart = time;
+        if (stage > 5) {
+            stage = 0;
+            awake = false;
+        }
+    }
 
     public void update(double time) {
-        // animation goes here later
+        lastTime = time;
+
+        if (!awake) {
+            sleeping(time);
+        } else {
+            double t = time - stageStart;   // time since this stage began
+            switch (stage) {
+                case 0: animateA(t, time); break;
+                case 1: animateB(t, time); break;
+                case 2: animateC(t, time); break;
+                case 3: animateD(t, time); break;
+                case 4: animateE(t, time); break;
+                case 5: animateF(t, time); break;
+            }
+        }
+        applyPose();
+    }
+
+    // sleeping animation: 
+    private static final float BREATH_SPEED = 1.6f;   // breaths per second (radians per second)
+    private static final float BREATH_WIDEN = 0.04f;  // body gets 6% wider as it breathes in
+    private static final float BREATH_RISE = 0.025f; // and 2.5% taller
+    private static final float SLEEP_HEAD_SIDE = 22f;  // head tilted to one side
+    private static final float SLEEP_HEAD_FWD = 8f;   // and drooping forward a little
+    private static final float SLEEP_HEAD_SWAY = 3f;   // head rocks gently with each breath
+
+    private void sleeping(double time) {
+        float breath = (float) Math.sin(time * BREATH_SPEED);
+
+        breathXZ = 1f + BREATH_WIDEN * breath;
+        breathY = 1f + BREATH_RISE * breath;
+        headSide = SLEEP_HEAD_SIDE + SLEEP_HEAD_SWAY * breath;
+        headForward = SLEEP_HEAD_FWD + SLEEP_HEAD_SWAY * 0.5f * breath;
+
+        eyeOpen = 0.12f;
+        eye.setMaterial(MaterialConstants.robotEyeOff);
+        sprout.setMaterial(MaterialConstants.antennaOff);
+        earDroopL = 160f;
+        earDroopR = 150f;
+        leanForward = 0f;
+        leanSide = 0f;
+    }
+
+    private void animateA(double t, double time) {
+        // TODO: eyes open and switch on - some random flashing (maybe intermediate emission glow)
+        // TODO: blinks a few times 
+        // TODO: sprout on head turns on 
+    }
+
+    // B: rolls to the phone and reads the message
+    private void animateB(double t, double time) {
+        // TODO lowly rolls towards phone
+        // TODO: bobbing about while rolling 
+        // TODO: triggers phoen to change display when near, opening the message
+        // TODO: eyes narrow to read the message, going left to right
+    }
+
+    // C: goes to the window and admires the view
+    private void animateC(double t, double time) {
+        // TODO
+    }
+
+    // D: heads towards area 3
+    private void animateD(double t, double time) {
+        // TODO
+    }
+
+    // E: meets the statue, gets scared and hurries away
+    private void animateE(double t, double time) {
+        // TODO
+    }
+
+    // F: goes to the back of area 3, pauses, then reappears at A
+    private void animateF(double t, double time) {
+        // TODO
     }
 
     public void render(GL3 gl) {

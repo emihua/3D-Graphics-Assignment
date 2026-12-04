@@ -60,13 +60,22 @@ public class MaterialConstants {
         64f
     );
 
-    // robbie's blue eyes (glowing)
+    // robbie's blue glowing eyes (on)
     public static final Material robotEye = new Material(
         new Vec3(0.1f, 0.15f, 0.2f),
         new Vec3(0.5f, 0.8f, 1f),
         new Vec3(0.6f, 0.6f, 0.6f),
         new Vec3(0.45f, 0.8f, 1f),
         64f
+    );
+
+    // robbie's eyes (off)
+    public static final Material robotEyeOff = new Material(
+        new Vec3(0.03f, 0.04f, 0.05f),
+        new Vec3(0.12f, 0.16f, 0.2f),
+        new Vec3(0.3f, 0.3f, 0.3f),
+        new Vec3(0f, 0f, 0f),
+        32f
     );
 
     // robbie's black visor

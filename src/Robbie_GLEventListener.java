@@ -100,6 +100,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         double elapsed = getSeconds() - startTime;
         outside.update(elapsed);
         areaThree.update(elapsed);
+        robbie.update(elapsed);
 
         // General:
         light.render(gl);
@@ -124,6 +125,7 @@ public class Robbie_GLEventListener implements GLEventListener {
     public void initialise(GL3 gl) {
         textures = new TextureLibrary();
         textures.add(gl, "temp", "assets/textures/temp.jpg");
+        textures.add(gl, "temp1", "assets/textures/temp1.jpg");
         textures.add(gl, "screen", "assets/textures/screen1.png");
         textures.add(gl, "wood", "assets/textures/wood.png");
         textures.add(gl, "tile", "assets/textures/tile.png");
@@ -176,7 +178,6 @@ public class Robbie_GLEventListener implements GLEventListener {
         areaThree.setSpotLight(spotLight);
 
         robbie = new Robot(gl, light, camera, textures);
-        robbie.setPosition(-20f, 5f);
     }
 
     private double startTime;
