@@ -9,8 +9,8 @@ import com.jogamp.opengl.*;
  * 
  * Butterfly scene graph to be used in the outside scene. 
  * Each butterfy is made of 2 planes. 
- * They fly in different sized circles around the statue at varying speeds, 
- * height and direction. 
+ * They fly in different sized circles around the statue at varying speeds, height and direction.
+ * This is to make it seem more natural. 
  * 
  * @author Emily Huang
  */
@@ -44,12 +44,7 @@ public final class Butterfly extends SceneObject {
             this.direction = -1f;
         }
 
-        Material mat = new Material(
-            new Vec3(1,1,1), 
-            new Vec3(1,1,1), 
-            new Vec3(0,0,0), 
-            1f
-        );
+        Material mat = MaterialConstants.butterflyWings;
         mat.setDiffuseMap(textures.get("butterfly"));
 
         Model leftWing = makePlane(
@@ -104,7 +99,6 @@ public final class Butterfly extends SceneObject {
             yaw = yaw + 180f;
         }
         
-
         Mat4 f = Mat4Transform.translate(x, y, z);
         f = Mat4.multiply(f, Mat4Transform.rotateAroundY(yaw));
         flight.setTransform(f);
