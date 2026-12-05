@@ -275,7 +275,11 @@ public final class Robot extends SceneObject {
         if (!awake) {
             sleeping(time);
         } else {
-            double t = time - stageStart;   // time since this stage began
+            float breath = (float) Math.sin(time * BREATH_SPEED);
+            breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
+            breathY  = 1f + BREATH_RISE * 0.4f * breath;
+
+            double t = time - stageStart;
             switch (stage) {
                 case 0: animateA(t, time); break;
                 case 1: animateB(t, time); break;
@@ -318,10 +322,6 @@ public final class Robot extends SceneObject {
     // A: Robbie wakes up 
     private static final double A_LENGTH = 4.0;
     private void animateA(double t, double time) {
-        float breath = (float) Math.sin(time * BREATH_SPEED);
-        breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
-        breathY  = 1f + BREATH_RISE * 0.4f * breath;
-
         // eyes open between 0.3 and 1.2 seconds
         float open = (float) ((t - 0.3) / 1.2);
         if (open < 0) open = 0;
@@ -366,10 +366,6 @@ public final class Robot extends SceneObject {
     private static final float B_LEAN = 10f;
     private static final double B_LENGTH = 7f;
     private void animateB(double t, double time) {
-        float breath = (float) Math.sin(time * BREATH_SPEED);
-        breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
-        breathY  = 1f + BREATH_RISE * 0.4f * breath;
-
         // the straight line from the start to the phone
         float dx = B_STOP_X - START_X;
         float dz = B_STOP_Z - START_Z;
@@ -463,10 +459,6 @@ public final class Robot extends SceneObject {
     private static final double C_LENGTH = 8.5;
 
     private void animateC(double t, double time) {
-        float breath = (float) Math.sin(time * BREATH_SPEED);
-        breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
-        breathY  = 1f + BREATH_RISE * 0.4f * breath;
-
         // the straight line from the phone to the window
         float dx = C_STOP_X - B_STOP_X;
         float dz = C_STOP_Z - B_STOP_Z;
@@ -572,9 +564,6 @@ public final class Robot extends SceneObject {
     private static final float D_LEAN = 10f;
     private static final double D_LENGTH = 4.0;
     private void animateD(double t, double time) {
-        float breath = (float) Math.sin(time * BREATH_SPEED);
-        breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
-        breathY  = 1f + BREATH_RISE * 0.4f * breath;
 
         float dx = D_STOP_X - C_STOP_X;
         float dz = D_STOP_Z - C_STOP_Z;
@@ -631,17 +620,11 @@ public final class Robot extends SceneObject {
 
     // E: meets the statue, gets scared
     private void animateE(double t, double time) {
-        float breath = (float) Math.sin(time * BREATH_SPEED);
-        breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
-        breathY  = 1f + BREATH_RISE * 0.4f * breath;
         // TODO
     }
 
     // F: hurries to the back of area 3 then reappears at A
     private void animateF(double t, double time) {
-        float breath = (float) Math.sin(time * BREATH_SPEED);
-        breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
-        breathY  = 1f + BREATH_RISE * 0.4f * breath;
         // TODO
     }
 
