@@ -13,7 +13,6 @@ import com.jogamp.opengl.util.texture.Texture;
  * The flooring is made up of a repeating marble lattice pattern. 
  * 
  * @author Emily Huang 
- * 
  */
 
 public final class AreaThree extends SceneObject {

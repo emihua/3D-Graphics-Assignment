@@ -308,7 +308,7 @@ public final class Robot extends SceneObject {
         eye.setMaterial(MaterialConstants.robotEyeOff);
         sprout.setMaterial(MaterialConstants.antennaOff);
         earDroopL = 160f;
-        earDroopR = 150f;
+        earDroopR = 160f;
         earSwingL = 0f;
         earSwingR = 0f;
         leanForward = 0f;
@@ -316,7 +316,7 @@ public final class Robot extends SceneObject {
     }
 
     // A: Robbie wakes up 
-    private static final double A_LENGTH = 5.5;
+    private static final double A_LENGTH = 4.0;
     private void animateA(double t, double time) {
         float breath = (float) Math.sin(time * BREATH_SPEED);
         breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
@@ -352,15 +352,8 @@ public final class Robot extends SceneObject {
         }
 
         // antenna on
-        boolean antennaLit = t > 3.6 || (t > 2.8 && t < 2.95) || (t > 3.15 && t < 3.3);
+        boolean antennaLit = t > 3.1 || (t > 2.3 && t < 2.45) || (t > 2.65 && t < 2.8);
         sprout.setMaterial(antennaLit ? MaterialConstants.antennaOn : MaterialConstants.antennaOff);
-
-        // ears to normal
-        float alert = (float) ((t - 3.6) / 0.6);
-        if (alert < 0) alert = 0;
-        if (alert > 1) alert = 1;
-        earDroopL = 160f;
-        earDroopR = 150f + 10f * alert;
 
         if (t > A_LENGTH) {
             nextStage(time);
@@ -370,8 +363,8 @@ public final class Robot extends SceneObject {
     // B: rolls to the phone and reads the message
     private static final float B_STOP_X = -25f, B_STOP_Z = 0f;
     private static final float B_FACE_PHONE = 180f;
-    private static final float B_LEAN = 12f;
-    private static final double B_LENGTH = 8.8f;
+    private static final float B_LEAN = 10f;
+    private static final double B_LENGTH = 8f;
     private void animateB(double t, double time) {
         float breath = (float) Math.sin(time * BREATH_SPEED);
         breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
@@ -384,12 +377,12 @@ public final class Robot extends SceneObject {
         float travelHeading = (float) Math.toDegrees(Math.atan2(dx, dz));
 
         // face phone
-        float turn = (float) (t / 1.0);
+        float turn = (float) (t / 0.3);
         if (turn > 1) turn = 1;
         heading = START_HEADING + (travelHeading - START_HEADING) * turn;
 
         // roll to phone
-        float roll = (float) ((t - 1.0) / 4.0);
+        float roll = (float) ((t - 0.3) / 2.0);
         if (roll < 0) roll = 0;
         if (roll > 1) roll = 1;
         posX = START_X + dx * roll;
@@ -397,48 +390,63 @@ public final class Robot extends SceneObject {
         tailRoll = (float) Math.toDegrees(distance * roll / TAIL_R);
 
         // lean a bit forward while rolling
-        if (t > 1.0 && t < 5.0) {
-            float leanIn = (float) ((t - 1.0) / 0.4);
+        if (t > 0.3 && t < 2.0) {
+            float leanIn = (float) ((t - 0.3) / 0.4);
             if (leanIn > 1) leanIn = 1;
             leanForward = B_LEAN * leanIn;
             headForward = 0f;
 
-            earSwingL = 15f * leanIn;
-            earSwingR = 15f * leanIn;
+            earSwingL = 5f * leanIn;
+            earSwingR = 5f * leanIn;
         }
 
-        if (t >= 5.0) {
+        if (t >= 2.0) {
             nearPhone = true;
 
-            float brake = (float) ((t - 5.0) / 1.2);
+            float brake = (float) ((t - 2.0) / 1.2);
             if (brake > 1) brake = 1;
             leanForward = B_LEAN * (float) Math.cos(Math.PI * 2.0 * brake) * (1f - brake);
             headForward = 0f;
 
-            float earRock = 15f * (float) Math.cos(Math.PI * 2.0 * brake) * (1f - brake);
+            float earRock = 10f * (float) Math.cos(Math.PI * 2.0 * brake) * (1f - brake);
             earSwingL = earRock;
             earSwingR = earRock;
 
-            float lookUp = (float) ((t - 5.6) / 0.6);
+            float lookUp = (float) ((t - 2.6) / 0.6);
             if (lookUp < 0) lookUp = 0;
             if (lookUp > 1) lookUp = 1;
             headForward = -20f * lookUp;
         }
 
-        if (t > 5.2) { // face phone
-            float face = (float) ((t - 5.2) / 0.8);
+        if (t > 2.2) { // face phone
+            float face = (float) ((t - 2.2) / 0.8);
             if (face > 1) face = 1;
             heading = travelHeading + (B_FACE_PHONE - travelHeading) * face;
         }
 
         // eyes squint to read message
-        if (t > 6.2) {
-            float squint = (float) ((t - 6.2) / 0.3);
+        if (t > 3.4) {
+            float squint = (float) ((t - 3.4) / 0.3);
             if (squint > 1) squint = 1;
-            float unsquint = (float) ((t - 8.0) / 0.3);
+            float unsquint = (float) ((t - 5.8) / 0.3);
             if (unsquint < 0) unsquint = 0;
             if (unsquint > 1) unsquint = 1;
             eyeOpen = 1f - 0.5f * squint + 0.5f * unsquint;
+
+            // head tilt left and right
+            float tilt = 0f;
+            if (t > 3.7 && t < 4.0) {
+                tilt = -12f * (float) ((t - 3.7) / 0.3);
+            } else if (t >= 4.0 && t < 4.7) {
+                tilt = -12f;
+            } else if (t >= 4.7 && t < 5.2) {
+                tilt = -12f + 24f * (float) ((t - 4.7) / 0.5);
+            } else if (t >= 5.2 && t < 5.9) {
+                tilt = 12f;
+            } else if (t >= 5.9 && t < 6.2) {
+                tilt = 12f * (1f - (float) ((t - 5.9) / 0.3));
+            }
+            headSide = tilt;
         }
 
         if (t > B_LENGTH) {

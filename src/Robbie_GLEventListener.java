@@ -90,9 +90,9 @@ public class Robbie_GLEventListener implements GLEventListener {
     private static final float WINDOW_BOTTOM = 3f;
 
     float sideW = (ROOM_WIDTH - WINDOW_WIDTH) / 2f;              
-    float sideX = WINDOW_WIDTH / 2f + sideW / 2f;                  
-    float topH  = WALL_HEIGHT - WINDOW_BOTTOM - WINDOW_HEIGHT;      
-    float topY  = WINDOW_BOTTOM + WINDOW_HEIGHT + topH / 2f;        
+    float sideX = WINDOW_WIDTH / 2f + sideW / 2f;             
+    float topH = WALL_HEIGHT - WINDOW_BOTTOM - WINDOW_HEIGHT;      
+    float topY = WINDOW_BOTTOM + WINDOW_HEIGHT + topH / 2f;        
     float backZ = -ROOM_DEPTH / 2;
 
     public void render(GL3 gl) {
@@ -171,8 +171,6 @@ public class Robbie_GLEventListener implements GLEventListener {
         textures.add(gl, "bushes", "assets/textures/bushes.png");
         textures.add(gl, "out_vines", "assets/textures/outsidevines.png");
 
-
-
         light = new Light(gl, camera);
         light.setPosition(new Vec3(0f, 25f, 5f));
 
@@ -190,12 +188,12 @@ public class Robbie_GLEventListener implements GLEventListener {
 
         floor = new Floor(
             gl, light, camera, textures,
-             Mat4Transform.translate(0,0,0)
+            Mat4Transform.translate(0,0,0)
         );
 
         outside = new Outside(
             gl, light, camera, textures,
-            0f, WINDOW_BOTTOM, WINDOW_WIDTH, WINDOW_HEIGHT, 
+            0f, WINDOW_BOTTOM, WINDOW_WIDTH, WINDOW_HEIGHT,
             -ROOM_DEPTH / 2 - THICKNESS / 2
         );
 
