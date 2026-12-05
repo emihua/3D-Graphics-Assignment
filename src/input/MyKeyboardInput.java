@@ -7,6 +7,7 @@ public class MyKeyboardInput extends KeyAdapter {
     public static boolean spotOn = true;
     public static boolean dim = false;
     public static boolean robotStart = false;
+    public static boolean robotReset = false;
 
     public MyKeyboardInput(Camera camera) {
         this.camera = camera;
@@ -38,6 +39,13 @@ public class MyKeyboardInput extends KeyAdapter {
         if (keyCode == KeyEvent.VK_K) {
             if (spotOn) {
                 dim = !dim;
+                return;
+            }
+        }
+
+        if (keyCode == KeyEvent.VK_R) {
+            if (robotStart) {
+                robotReset = true;
                 return;
             }
         }

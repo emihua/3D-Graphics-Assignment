@@ -22,8 +22,9 @@ To dim the spotlight, press the 'K' key while the spotligt is turned on.
 To turn on/off the world light press the 'M' key (not implemented yet)
 
 ### Robot controls
-To start the robot press the 'O' key. (not implemented yet)
-To pause the robot press the 'P' key. (not implemented yet)
+To start the robot press the 'O' key.
+To pause the robot press the 'P' key.
+To reset the robot press the 'R' key.
 
 
 ## Textures

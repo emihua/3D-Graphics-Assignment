@@ -100,6 +100,11 @@ public class Robbie_GLEventListener implements GLEventListener {
         double elapsed = getSeconds() - startTime;
         outside.update(elapsed);
         areaThree.update(elapsed);
+        if (MyKeyboardInput.robotReset) {
+            robbie.reset();
+            MyKeyboardInput.robotStart = false;
+            MyKeyboardInput.robotReset = false;
+        }
         if (MyKeyboardInput.robotStart) {
             robbie.start();
         }

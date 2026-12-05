@@ -48,7 +48,8 @@ public final class Robot extends SceneObject {
 
 
     // starting position
-    private float posX = -33f, posZ = 8f, heading = 90f; // position on the floor and facing direction
+    private static final float START_X = -33f, START_Z = 8f, START_HEADING = 90f;
+    private float posX = START_X, posZ = START_Z, heading = START_HEADING;
     private float tailRoll = 0f; // tail spin 
     private float leanForward = 0f, leanSide = 0f;// whole robot, about the tail
     private float headForward = 0f, headSide = 0f; // head, about the neck
@@ -239,6 +240,21 @@ public final class Robot extends SceneObject {
         }
     }
 
+    // reset to starting position
+    public void reset() {
+        awake = false;
+        stage = 0;
+        posX = START_X;
+        posZ = START_Z;
+        heading = START_HEADING;
+        tailRoll = 0f;
+        leanForward = 0f;
+        leanSide = 0f;
+        eyeOffsetX = 0f;
+        eyeOffsetY = 0f;
+        applyPose();
+    }
+
     // Moves on to the next stage (called by each stage when it finishes)
     private void nextStage(double time) {
         stage++;
@@ -351,7 +367,7 @@ public final class Robot extends SceneObject {
         breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
         breathY  = 1f + BREATH_RISE * 0.4f * breath;
 
-        
+
         // TODO lowly rolls towards phone
         // TODO: bobbing about while rolling 
         // TODO: triggers phoen to change display when near, opening the message
