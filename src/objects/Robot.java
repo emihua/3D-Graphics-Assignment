@@ -482,7 +482,7 @@ public final class Robot extends SceneObject {
         float turn = (float) (t / 0.4);
         if (turn > 1) turn = 1;
         heading = B_FACE_PHONE + (travelHeading - B_FACE_PHONE) * turn;
-        headForward = 0f;
+        headForward = -20f * (1f - turn); // head tilts back down from looking up at the phone
         headSide = 0f;
 
         // roll to the window
@@ -567,11 +567,66 @@ public final class Robot extends SceneObject {
     }
 
     // D: heads towards area 3
+    private static final float D_STOP_X = 12.5f, D_STOP_Z = 0f;   // border between area 2 and 3
+    private static final float D_FACE_AREA3 = 90f;                // heading that faces area 3
+    private static final float D_LEAN = 10f;
+    private static final double D_LENGTH = 4.0;
     private void animateD(double t, double time) {
         float breath = (float) Math.sin(time * BREATH_SPEED);
         breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
         breathY  = 1f + BREATH_RISE * 0.4f * breath;
-        // TODO
+
+        float dx = D_STOP_X - C_STOP_X;
+        float dz = D_STOP_Z - C_STOP_Z;
+        float distance = (float) Math.sqrt(dx * dx + dz * dz);
+        float travelHeading = (float) Math.toDegrees(Math.atan2(dx, dz));
+
+        float bdx = B_STOP_X - START_X;
+        float bdz = B_STOP_Z - START_Z;
+        float cdx = C_STOP_X - B_STOP_X;
+        float cdz = C_STOP_Z - B_STOP_Z;
+        float rolledSoFar = (float) (Math.sqrt(bdx * bdx + bdz * bdz) + Math.sqrt(cdx * cdx + cdz * cdz));
+
+        float turn = (float) (t / 0.4);
+        if (turn > 1) turn = 1;
+        heading = C_FACE_WINDOW + (travelHeading - C_FACE_WINDOW) * turn;
+        headForward = 0f;
+        headSide = 0f;
+
+        float roll = (float) ((t - 0.4) / 2.0);
+        if (roll < 0) roll = 0;
+        if (roll > 1) roll = 1;
+        posX = C_STOP_X + dx * roll;
+        posZ = C_STOP_Z + dz * roll;
+        tailRoll = (float) Math.toDegrees((rolledSoFar + distance * roll) / TAIL_R);
+
+        if (t > 0.4 && t < 2.4) {
+            float leanIn = (float) ((t - 0.4) / 0.3);
+            if (leanIn > 1) leanIn = 1;
+            leanForward = D_LEAN * leanIn;
+            earSwingL = 6f * leanIn;
+            earSwingR = 6f * leanIn;
+        }
+
+        // brakes
+        if (t >= 2.4) {
+            float brake = (float) ((t - 2.4) / 1.0);
+            if (brake > 1) brake = 1;
+            leanForward = D_LEAN * (float) Math.cos(Math.PI * 2.0 * brake) * (1f - brake);
+            float earRock = 10f * (float) Math.cos(Math.PI * 2.0 * brake) * (1f - brake);
+            earSwingL = earRock;
+            earSwingR = earRock;
+        }
+
+        if (t > 2.5) {
+            float face = (float) ((t - 2.5) / 0.5);
+            if (face > 1) face = 1;
+            heading = travelHeading + (D_FACE_AREA3 - travelHeading) * face;
+        }
+
+        if (t > D_LENGTH) {
+            nextStage(time);
+        }
     }
 
     // E: meets the statue, gets scared
