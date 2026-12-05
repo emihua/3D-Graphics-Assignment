@@ -110,6 +110,12 @@ public class Robbie_GLEventListener implements GLEventListener {
         }
         robbie.update(elapsed);
 
+        // Proximity check for phone: 
+        float toPhoneX = robbie.getX() - (-25f);
+        float toPhoneZ = robbie.getZ() - (-7.8f);
+        float phoneDistance = (float) Math.sqrt(toPhoneX * toPhoneX + toPhoneZ * toPhoneZ);
+        phone.setRobotNear(phoneDistance < 8.5f);
+
         // General:
         light.render(gl);
         floor.render(gl);

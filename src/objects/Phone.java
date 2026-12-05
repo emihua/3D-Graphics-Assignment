@@ -20,6 +20,9 @@ public final class Phone {
     private Camera camera;
     private Model backBody, topBody, leftBody, rightBody, bottomBody, stand, screen;
     
+    private boolean showingMessage = false;
+    private Material messageScreen, homeScreen;
+
     // Phone dimensions
     private static final float PHONE_WIDTH =    6.0f;
     private static final float PHONE_HEIGHT =   10.0f; 
@@ -88,6 +91,11 @@ public final class Phone {
                 Mat4Transform.scale(SCREEN_WIDTH, 1f, SCREEN_HEIGHT))));
         screen = makeScreen(gl, "phoneScreen", textures, screenMatrix);
         
+        homeScreen = screen.getMaterial();
+        messageScreen = new Material(new Vec3(1, 1, 1), new Vec3(1, 1, 1), new Vec3(0.4f, 0.4f, 0.4f), 64f);
+        messageScreen.setDiffuseMap(textures.get("temp"));
+        messageScreen.setEmissionMap(textures.get("temp")); 
+        
         stand = makePhone(gl, "phoneStand", standCol,
             place(modelMatrix, 0, (-PHONE_HEIGHT / 2) - (STAND_HEIGHT / 2), BACK_DEPTH / 2, STAND_WIDTH, STAND_HEIGHT, STAND_DEPTH),
             null, NONE, NONE
@@ -98,6 +106,13 @@ public final class Phone {
     private Mat4 place(Mat4 parent, float tx, float ty, float tz, float sx, float sy, float sz) {
         return Mat4.multiply(parent,
             Mat4.multiply(Mat4Transform.translate(tx, ty, tz), Mat4Transform.scale(sx, sy, sz)));
+    }
+
+    public void setRobotNear(boolean near) {
+        if (near != showingMessage) {
+            showingMessage = near;
+            screen.setMaterial(near ? messageScreen : homeScreen);
+        }
     }
 
     private Model makePhone(

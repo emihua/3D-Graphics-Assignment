@@ -21,6 +21,9 @@ import com.jogamp.opengl.*;
  */
 public final class Robot extends SceneObject {
 
+    public static boolean nearPhone = false;
+    public static boolean nearStatue = false; 
+
     private static final float TAIL_R = 0.33f; 
 
     private static final float BODY_W = 3.5f, BODY_H = 3.6f, BODY_D = 3.5f;
@@ -56,6 +59,7 @@ public final class Robot extends SceneObject {
     private float eyeOffsetX = 0f, eyeOffsetY = 0f;// eyes slide relative to the head
     private float eyeOpen = 1f;
     private float earDroopL = 160f, earDroopR = 160f; // 0 = straight up, 180 = hanging straight down
+    private float earSwingL = 0f, earSwingR = 0f;
     private float breathXZ = 1f, breathY = 1f; // body breathing scale
 
     // ---------- animation state ----------
@@ -199,8 +203,8 @@ public final class Robot extends SceneObject {
         eyeR.setTransform(Mat4.multiply(
             Mat4Transform.translate( EYE_X + eyeOffsetX, EYE_Y + eyeOffsetY, EYE_Z), eyeSquash));
 
-        earL.setTransform(Mat4Transform.rotateAroundZ( earDroopL));
-        earR.setTransform(Mat4Transform.rotateAroundZ(-earDroopR));
+        earL.setTransform(Mat4.multiply(Mat4Transform.rotateAroundX(earSwingL), Mat4Transform.rotateAroundZ( earDroopL)));
+        earR.setTransform(Mat4.multiply(Mat4Transform.rotateAroundX(earSwingR), Mat4Transform.rotateAroundZ(-earDroopR)));
 
         root.update();
     }
@@ -305,6 +309,8 @@ public final class Robot extends SceneObject {
         sprout.setMaterial(MaterialConstants.antennaOff);
         earDroopL = 160f;
         earDroopR = 150f;
+        earSwingL = 0f;
+        earSwingR = 0f;
         leanForward = 0f;
         leanSide = 0f;
     }
@@ -362,14 +368,68 @@ public final class Robot extends SceneObject {
     }
 
     // B: rolls to the phone and reads the message
+    private static final float B_STOP_X = -25f, B_STOP_Z = 0f;
+    private static final float B_FACE_PHONE = 180f;
+    private static final float B_LEAN = 12f;
     private void animateB(double t, double time) {
         float breath = (float) Math.sin(time * BREATH_SPEED);
         breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
         breathY  = 1f + BREATH_RISE * 0.4f * breath;
 
+        // the straight line from the start to the phone
+        float dx = B_STOP_X - START_X;
+        float dz = B_STOP_Z - START_Z;
+        float distance = (float) Math.sqrt(dx * dx + dz * dz);
+        float travelHeading = (float) Math.toDegrees(Math.atan2(dx, dz));
 
-        // TODO lowly rolls towards phone
-        // TODO: bobbing about while rolling 
+        // face phone
+        float turn = (float) (t / 1.0);
+        if (turn > 1) turn = 1;
+        heading = START_HEADING + (travelHeading - START_HEADING) * turn;
+
+        // roll to phone
+        float roll = (float) ((t - 1.0) / 4.0);
+        if (roll < 0) roll = 0;
+        if (roll > 1) roll = 1;
+        posX = START_X + dx * roll;
+        posZ = START_Z + dz * roll;
+        tailRoll = (float) Math.toDegrees(distance * roll / TAIL_R);
+
+        // lean a bit forward while rolling
+        if (t > 1.0 && t < 5.0) {
+            float leanIn = (float) ((t - 1.0) / 0.4);
+            if (leanIn > 1) leanIn = 1;
+            leanForward = B_LEAN * leanIn;
+            headForward = 0f;
+
+            earSwingL = 15f * leanIn;
+            earSwingR = 15f * leanIn;
+        }
+
+        if (t >= 5.0) {
+            nearPhone = true;
+
+            float brake = (float) ((t - 5.0) / 1.2);
+            if (brake > 1) brake = 1;
+            leanForward = B_LEAN * (float) Math.cos(Math.PI * 2.0 * brake) * (1f - brake);
+            headForward = 0f;
+
+            float earRock = 15f * (float) Math.cos(Math.PI * 2.0 * brake) * (1f - brake);
+            earSwingL = earRock;
+            earSwingR = earRock;
+
+            float lookUp = (float) ((t - 5.6) / 0.6);
+            if (lookUp < 0) lookUp = 0;
+            if (lookUp > 1) lookUp = 1;
+            headForward = -20f * lookUp;
+        }
+
+        if (t > 5.2) { // face phone
+            float face = (float) ((t - 5.2) / 0.8);
+            if (face > 1) face = 1;
+            heading = travelHeading + (B_FACE_PHONE - travelHeading) * face;
+        }
+
         // TODO: triggers phoen to change display when near, opening the message
         // TODO: eyes narrow to read the message, going left to right
     }
@@ -405,6 +465,9 @@ public final class Robot extends SceneObject {
         breathY  = 1f + BREATH_RISE * 0.4f * breath;
         // TODO
     }
+
+    public float getX() { return posX; }
+    public float getZ() { return posZ; }
 
     public void render(GL3 gl) {
         root.draw(gl);
