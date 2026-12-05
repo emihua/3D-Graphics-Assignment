@@ -3,7 +3,7 @@ Using modern OpenGL to render a scene.
 
 
 ## How to run
-To run from terminal:  
+From terminal:  
   cd src  
   jc Robbie.java  
   j Robbie  
@@ -29,5 +29,6 @@ To reset the robot press the 'R' key.
 
 ## Textures
 All textures used in this project have been digitally drawn by myself using Procreate.
+A youtube video for texture creation can be found here:
 
 
