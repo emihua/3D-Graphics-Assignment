@@ -107,6 +107,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         }
         if (MyKeyboardInput.robotStart) {
             robbie.start();
+            MyKeyboardInput.robotStart = false;
         }
         robbie.update(elapsed);
 

@@ -22,19 +22,13 @@ import com.jogamp.opengl.*;
  */
 public final class Robot extends SceneObject {
 
-    public static boolean nearPhone = false;
-    public static boolean nearStatue = false; 
-
     private static final float TAIL_R = 0.33f; 
-
     private static final float BODY_W = 3.5f, BODY_H = 3.6f, BODY_D = 3.5f;
-
     private static final float HEAD_W = 3.2f, HEAD_H = 2.5f, HEAD_D = 2.5f;
     private static final float VISOR_W = HEAD_W * 0.75f, VISOR_H = HEAD_H * 0.65f, VISOR_D = HEAD_D * 0.5f;
     private static final float EYE_W = 0.6f, EYE_H = 0.77f, EYE_D = 0.15f;
     private static final float EAR_W = 0.35f, EAR_H = 3.2f, EAR_D = 1.1f;
     private static final float STALK_W = 0.1f, STALK_H = 0.27f, SPROUT_R = 0.15f;
-
     private static final float VISOR_Z = HEAD_D * 0.3f;
     private static final float EYE_X = 0.65f; // eyes either side of the middle
     private static final float EYE_Y = 0.05f;
@@ -52,7 +46,6 @@ public final class Robot extends SceneObject {
     private SGTransformNode eyeL, eyeR, earL, earR;
     private Model eye, sprout;
 
-
     // starting position
     private static final float START_X = -33f, START_Z = 8f, START_HEADING = 90f;
     private float posX = START_X, posZ = START_Z, heading = START_HEADING;
@@ -64,12 +57,10 @@ public final class Robot extends SceneObject {
     private float earSwingL = 0f, earSwingR = 0f;
     private float breathXZ = 1f, breathY = 1f; // body breathing scale
     private float tailRoll = 0f;
-
     private boolean awake = false;
     private int stage = 0;
     private double stageStart = 0;
     private double lastTime = 0;
-
 
     public Robot(GL3 gl, Light light, Camera camera, TextureLibrary textures) {
         super(light, camera, textures);
@@ -80,7 +71,6 @@ public final class Robot extends SceneObject {
         Model body = makeTexturedSphere(gl, "robotBody", new Mat4(1), texShader, "temp1", MaterialConstants.robotMetal);
         Model head = makeTexturedSphere(gl, "robotHead", new Mat4(1), texShader, "temp1", MaterialConstants.robotMetal);
         Model tail = makeTexturedSphere(gl, "robotTail", new Mat4(1), texShader, "temp1", MaterialConstants.robotMetal);
-
         Model visor = makePlainSphere(gl, "robotVisor", new Mat4(1),  MaterialConstants.robotVisor, plainShader);
         Model ear = makePlainSphere(gl, "robotEar", new Mat4(1), MaterialConstants.robotMetal, plainShader); 
         Model stalk = makePlainSphere(gl, "robotStalk", new Mat4(1), MaterialConstants.robotMetal, plainShader);
@@ -190,8 +180,8 @@ public final class Robot extends SceneObject {
         tailSpin.setTransform(Mat4Transform.rotateAroundX(tailRoll));
 
         lean.setTransform(Mat4.multiply(
-            Mat4Transform.rotateAroundX(leanForward), Mat4Transform.rotateAroundZ(-leanSide)));
-
+            Mat4Transform.rotateAroundX(leanForward), Mat4Transform.rotateAroundZ(-leanSide))
+        );
         
         breathe.setTransform(Mat4Transform.scale(breathXZ, breathY, breathXZ));
         neck.setTransform(Mat4Transform.translate(0f, NECK_Y * breathY, 0f));
@@ -260,13 +250,12 @@ public final class Robot extends SceneObject {
         applyPose();
     }
 
-    // Moves on to the next stage (called by each stage when it finishes)
+    // Moves on to the next stage
     private void nextStage(double time) {
         stage++;
         stageStart = time;
         if (stage > 5) {
-            stage = 0;
-            awake = false;
+            reset();
         }
     }
 
@@ -324,8 +313,7 @@ public final class Robot extends SceneObject {
         leanSide = 0f;
     }
 
-    // A: Robbie wakes up 
-    private static final double A_LENGTH = 4.0;
+    // A: Robbie wakes up
     private void animateA(double t, double time) {
         // eyes open between 0.3 and 1.2 seconds
         float open = (float) ((t - 0.3) / 1.2);
@@ -360,7 +348,7 @@ public final class Robot extends SceneObject {
         boolean antennaLit = t > 3.1 || (t > 2.3 && t < 2.45) || (t > 2.65 && t < 2.8);
         sprout.setMaterial(antennaLit ? MaterialConstants.antennaOn : MaterialConstants.antennaOff);
 
-        if (t > A_LENGTH) {
+        if (t > 4.0) {
             nextStage(time);
         }
     }
@@ -369,7 +357,6 @@ public final class Robot extends SceneObject {
     private static final float B_STOP_X = -25f, B_STOP_Z = 0f;
     private static final float B_FACE_PHONE = 180f;
     private static final float B_LEAN = 10f;
-    private static final double B_LENGTH = 7f;
     private void animateB(double t, double time) {
         // the straight line from the start to the phone
         float dx = B_STOP_X - START_X;
@@ -402,8 +389,6 @@ public final class Robot extends SceneObject {
         }
 
         if (t >= 2.0) {
-            nearPhone = true;
-
             float brake = (float) ((t - 2.0) / 1.2);
             if (brake > 1) brake = 1;
             leanForward = B_LEAN * (float) Math.cos(Math.PI * 2.0 * brake) * (1f - brake);
@@ -450,7 +435,7 @@ public final class Robot extends SceneObject {
             headSide = tilt;
         }
 
-        if (t > B_LENGTH) {
+        if (t > 7.0) {
             eyeOpen = 1f;
             nextStage(time);
         }
@@ -461,8 +446,6 @@ public final class Robot extends SceneObject {
     private static final float C_FACE_WINDOW = 180f;
     private static final float C_LEAN = 10f;
     private static final float C_LOOK = 25f;
-    private static final double C_LENGTH = 8.5;
-
     private void animateC(double t, double time) {
         // the straight line from the phone to the window
         float dx = C_STOP_X - B_STOP_X;
@@ -547,7 +530,7 @@ public final class Robot extends SceneObject {
             }
         }
 
-        if (t > C_LENGTH) {
+        if (t > 8.5) {
             eyeOpen = 1f;
             earDroopL = 160f;
             earDroopR = 160f;
@@ -561,7 +544,6 @@ public final class Robot extends SceneObject {
     private static final float D_STOP_X = 12.5f, D_STOP_Z = 0f;   // border between area 2 and 3
     private static final float D_FACE_AREA3 = 90f;                // heading that faces area 3
     private static final float D_LEAN = 10f;
-    private static final double D_LENGTH = 4.0;
     private void animateD(double t, double time) {
 
         float dx = D_STOP_X - C_STOP_X;
@@ -604,19 +586,25 @@ public final class Robot extends SceneObject {
             heading = travelHeading + (D_FACE_AREA3 - travelHeading) * face;
         }
 
-        if (t > D_LENGTH) {
+        if (t > 4.0) {
             nextStage(time);
         }
     }
 
     // E: meets the statue, gets scared
     private void animateE(double t, double time) {
-        // TODO
+  
+        if (t > 4.0) {
+            nextStage(time);
+        }
     }
 
     // F: hurries to the back of area 3 then reappears at A
     private void animateF(double t, double time) {
-        // TODO
+
+        if (t > 4.0) {
+            nextStage(time);
+        }
     }
 
     public float getX() { return posX; }
