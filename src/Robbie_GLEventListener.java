@@ -138,27 +138,40 @@ public class Robbie_GLEventListener implements GLEventListener {
 
     public void initialise(GL3 gl) {
         textures = new TextureLibrary();
+        // to be deleted later
         textures.add(gl, "temp", "assets/textures/temp.jpg");
         textures.add(gl, "temp1", "assets/textures/temp1.jpg");
+        // area 1: phone screen, phone body, wood floor tile
         textures.add(gl, "screen", "assets/textures/screen1.png");
-        textures.add(gl, "wood", "assets/textures/wood.png");
-        textures.add(gl, "tile", "assets/textures/tile.png");
-        textures.add(gl, "stone", "assets/textures/stone.png");
-        textures.add(gl, "tile_specular", "assets/textures/tile_specular.png");
         textures.add(gl, "phone_front", "assets/textures/phone.png");
-        textures.add(gl, "out_wall", "assets/textures/outwall.png");
-        textures.add(gl, "out_sky", "assets/textures/outsky.png");
-        textures.add(gl, "out_floor", "assets/textures/outfloor.png");
+        textures.add(gl, "wood", "assets/textures/wood.png");
+
+        // area 2: grass floor, window frame, pillars, vines, grass planes
+        textures.add(gl, "stone", "assets/textures/stone.png");
         textures.add(gl, "window", "assets/textures/window.png");
         textures.add(gl, "vine1", "assets/textures/vine1.png");
         textures.add(gl, "pillar1", "assets/textures/pillar1.png");
         textures.add(gl, "pillar2", "assets/textures/pillar2.png");
         textures.add(gl, "wall1", "assets/textures/wall1.png");
+    
+        // area 3: tile flooring, statue faces
+        textures.add(gl, "tile", "assets/textures/tile.png");
+        textures.add(gl, "tile_specular", "assets/textures/tile_specular.png");
+
+        // outside: layers of trees, bushes, grass, vines, statue
+        textures.add(gl, "out_wall", "assets/textures/outwall.png");
+        textures.add(gl, "out_sky", "assets/textures/outsky.png");
+        textures.add(gl, "out_floor", "assets/textures/outfloor.png");
         textures.add(gl, "statue", "assets/textures/statue.png");
         textures.add(gl, "front_grass", "assets/textures/frontgrass.png");
+        textures.add(gl, "back_grass", "assets/textures/backgrass.png");
         textures.add(gl, "butterfly", "assets/textures/butterfly.png");
         textures.add(gl, "back_tree1", "assets/textures/backtree1.png");
         textures.add(gl, "back_tree2", "assets/textures/backtree2.png");
+        textures.add(gl, "bushes", "assets/textures/bushes.png");
+        textures.add(gl, "out_vines", "assets/textures/outsidevines.png");
+
+
 
         light = new Light(gl, camera);
         light.setPosition(new Vec3(0f, 25f, 5f));

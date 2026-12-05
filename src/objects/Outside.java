@@ -24,7 +24,8 @@ public final class Outside extends SceneObject{
     private Butterfly[] butterflies;
 
     private Model back, left, right, top, bottom, statue, frontGrass1, 
-        frontGrass2, frontGrass3, backTree1, backTree2, backTree3, backgrass1, backgrass2;
+        frontGrass2, frontGrass3, backTree1, backTree2, backGrass1, backGrass2, 
+        backGrass3, bushes, backTree1L, backTree1R, vine;
 
     public Outside (
         GL3 gl, Light light, Camera camera, TextureLibrary textures, float winCenterX, float winBottom, float winWidth, float winHeight, float frontZ) {
@@ -68,16 +69,16 @@ public final class Outside extends SceneObject{
         float statueH = 14f;                  
         float statueW = 10f;                     
         float statueX = winCenterX;      
-        float statueZ = frontZ -12f;            
+        float statueZ = frontZ -10f;            
         statue = makePlane(gl, "outStatue", "statue",
             statueX, groundY + statueH / 2f + 2f, statueZ,
             Mat4Transform.rotateAroundX(90), statueW, statueH);
 
         // Grass
-        float grassH = 7f;
+        float grassH = 6f;
         float grassW = 25f;
         float grassX = winCenterX;
-        float grassZ = frontZ - 5.2f; 
+        float grassZ = frontZ - 3.5f; 
 
         float edgeX   = grassW / 2f;              
         float sideDX  = boxW / 2f - edgeX;         
@@ -88,30 +89,91 @@ public final class Outside extends SceneObject{
         float sideCX = edgeX + sideDX / 2f;          
         float sideCZ = (grassZ + frontZ) / 2f;
        
-        frontGrass1 = makePlane(gl, "frontGrass1", "front_grass", 
+        frontGrass1 = makePlane(
+            gl, "frontGrass1", "front_grass", 
             grassX, groundY + grassH / 2f, grassZ, 
             Mat4Transform.rotateAroundX(90), grassW, grassH
         );
-        frontGrass2 = makePlane(gl, "frontGrass2", "front_grass", 
+        frontGrass2 = makePlane(
+            gl, "frontGrass2", "front_grass", 
             winCenterX - sideCX, groundY + grassH / 2f, sideCZ,
             Mat4.multiply(Mat4Transform.rotateAroundY(sideAng), Mat4Transform.rotateAroundX(90)),
             sideLen, grassH
         );
-        frontGrass3 = makePlane(gl, "frontGrass3", "front_grass", 
+        frontGrass3 = makePlane(
+            gl, "frontGrass3", "front_grass", 
             winCenterX + sideCX, groundY + grassH / 2f, sideCZ,
             Mat4.multiply(Mat4Transform.rotateAroundY(-sideAng), Mat4Transform.rotateAroundX(90)),
             sideLen, grassH
         );
 
-        // Trees behind statue
-        backTree1 =  makePlane(gl, "backTree1", "back_tree1", 
-            winCenterX, groundY + 25f/2, frontZ - 45f, 
-            Mat4Transform.rotateAroundX(90), 60f, 25f
+        float lightH = 7f;
+        float lightW = grassW;
+        float lightZ = frontZ - 6.5f;
+
+        float lightEdgeX  = lightW / 2f;
+        float lightSideDX = boxW / 2f - lightEdgeX;   
+        float lightSideDZ = frontZ - lightZ;       
+        float lightSideLen = (float) Math.sqrt(lightSideDX * lightSideDX + lightSideDZ * lightSideDZ);
+        float lightSideAng = (float) Math.toDegrees(Math.atan2(lightSideDZ, lightSideDX));
+
+        float lightSideCX = lightEdgeX + lightSideDX / 2f;
+        float lightSideCZ = (lightZ + frontZ) / 2f;
+
+        backGrass1 = makePlane(gl, "lightGrass1", "back_grass",
+            grassX, groundY + lightH / 2f, lightZ,
+            Mat4Transform.rotateAroundX(90), lightW, lightH
+        );
+        backGrass2 = makePlane(gl, "lightGrass2", "back_grass",
+            winCenterX - lightSideCX, groundY + lightH / 2f, lightSideCZ,
+            Mat4.multiply(Mat4Transform.rotateAroundY(lightSideAng), Mat4Transform.rotateAroundX(90)),
+            lightSideLen, lightH
+        );
+        backGrass3 = makePlane(gl, "lightGrass3", "back_grass",
+            winCenterX + lightSideCX, groundY + lightH / 2f, lightSideCZ,
+            Mat4.multiply(Mat4Transform.rotateAroundY(-lightSideAng), Mat4Transform.rotateAroundX(90)),
+            lightSideLen, lightH
+        );
+
+        float tree1H = 25f;
+        float tree1W = 60f;
+        float tree1Z = frontZ - 35f;
+
+        float tree1EdgeX  = tree1W / 2f;                   // where the middle piece ends
+        float tree1SideDX = boxW / 2f - tree1EdgeX;        // sideways distance from there to the side wall
+        float tree1SideDZ = frontZ - tree1Z;               // forward distance to the window wall
+        float tree1SideLen = (float) Math.sqrt(tree1SideDX * tree1SideDX + tree1SideDZ * tree1SideDZ);
+        float tree1SideAng = (float) Math.toDegrees(Math.atan2(tree1SideDZ, tree1SideDX));
+
+        float tree1SideCX = tree1EdgeX + tree1SideDX / 2f;
+        float tree1SideCZ = (tree1Z + frontZ) / 2f;
+
+        backTree1 = makePlane(gl, "backTree1", "back_tree1",
+            winCenterX, groundY + tree1H / 2f, tree1Z,
+            Mat4Transform.rotateAroundX(90), tree1W, tree1H
+        );
+        backTree1L = makePlane(gl, "backTree1L", "back_tree1",
+            winCenterX - tree1SideCX, groundY + tree1H / 2f, tree1SideCZ,
+            Mat4.multiply(Mat4Transform.rotateAroundY(tree1SideAng), Mat4Transform.rotateAroundX(90)),
+            tree1SideLen, tree1H
+        );
+        backTree1R = makePlane(gl, "backTree1R", "back_tree1",
+            winCenterX + tree1SideCX, groundY + tree1H / 2f, tree1SideCZ,
+            Mat4.multiply(Mat4Transform.rotateAroundY(-tree1SideAng), Mat4Transform.rotateAroundX(90)),
+            tree1SideLen, tree1H
         );
 
         backTree2 =  makePlane(gl, "backTree2", "back_tree2", 
-            winCenterX, groundY + 25f/2, frontZ - 35f, 
+            winCenterX, groundY + 25f/2 - 3f, frontZ - 25f, 
             Mat4Transform.rotateAroundX(90), 50f, 25f
+        );
+
+        float bushH = 10f;
+        float bushW = bushH * 3f; 
+        bushes = makePlane(
+            gl, "bushes", "bushes",
+            winCenterX, groundY + bushH / 2f, frontZ - 16.5f,
+            Mat4Transform.rotateAroundX(90), bushW, bushH
         );
 
         // Butterflies animation
@@ -121,6 +183,13 @@ public final class Outside extends SceneObject{
             butterflies[i] = new Butterfly(gl, light, camera, textures, shader, "butterfly",
                 statueCentre, 4f + i, 8f + i * 1.5f);
         }
+
+        float vineH = 14f;
+        float vineW = 22f;                
+        vine = makePlane(gl, "outVines", "out_vines",
+            grassX, topY - vineH / 2f - 2f, grassZ,
+            Mat4Transform.rotateAroundX(90), vineW, vineH
+        );
     }
 
     // method to make a textured plane given coords
@@ -151,7 +220,14 @@ public final class Outside extends SceneObject{
         frontGrass2.render(gl);
         frontGrass3.render(gl);
         backTree1.render(gl);
+        backTree1L.render(gl);
+        backTree1R.render(gl);
         backTree2.render(gl);
+        backGrass1.render(gl);
+        backGrass2.render(gl);
+        backGrass3.render(gl);
+        bushes.render(gl);
+        vine.render(gl);
         for (Butterfly b : butterflies) b.render(gl);
     }
 }
