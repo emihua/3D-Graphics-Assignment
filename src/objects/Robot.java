@@ -9,13 +9,14 @@ import com.jogamp.opengl.*;
  * Robot scene graph
  * 
  * Robot is made entirely of spheres. This includes a body, head, tail, eyes, antenna, ears and a visor for the eyes. 
- * The robot performs the following movements:
- * - A: robot is sleeping and wakes up when user presses the 'O' key, this starts the animation sequence.
- * - B: robot slowly rolls towards the phone, the phone lights up when the robot is close enough. The robot reads the message on the phone. 
- * - C: robot moves away, towards the window in area 2, it looks out the window and admires the view. 
- * - D: robot heads towards area 3
- * - E: rbot interacts with the statue, the statue reacts to the robot and the robot becomes scared and hurries away. 
- * - F: robot moves to the back of area 3, then the robot appears back in the starting position in area 1.
+ * The robot (Robbie) performs the following movements:
+ * - Idle: sleeping
+ * - A: Robbie wakes up when user presses the 'O' key, his eyes and antenna light up.
+ * - B: Robbie rolls towards the phone, pauses and looks at the screen.
+ * - C: Robbie rolls towards the window in area 2, looks out the window and admires the view. 
+ * - D: Robbie rolls towards area 3
+ * - E: Robbie interacts with the statue, the statue reacts to Robbie and he becomes scared 
+ * - F: Robbie quickly rolls to the back of area 3, then reappears back in area 1 with idle state.
  * 
  * @author Emily Huang
  */
@@ -62,10 +63,9 @@ public final class Robot extends SceneObject {
     private float earSwingL = 0f, earSwingR = 0f;
     private float breathXZ = 1f, breathY = 1f; // body breathing scale
 
-    // ---------- animation state ----------
-    private boolean awake = false;  // false = sleeping until start() is called
-    private int stage = 0;          // 0 = A, 1 = B, ... 5 = F
-    private double stageStart = 0;  // time the current stage began
+    private boolean awake = false;
+    private int stage = 0;
+    private double stageStart = 0;
     private double lastTime = 0;
 
 
@@ -364,7 +364,7 @@ public final class Robot extends SceneObject {
     private static final float B_STOP_X = -25f, B_STOP_Z = 0f;
     private static final float B_FACE_PHONE = 180f;
     private static final float B_LEAN = 10f;
-    private static final double B_LENGTH = 8f;
+    private static final double B_LENGTH = 7f;
     private void animateB(double t, double time) {
         float breath = (float) Math.sin(time * BREATH_SPEED);
         breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
@@ -456,11 +456,114 @@ public final class Robot extends SceneObject {
     }
 
     // C: goes to the window and admires the view
+    private static final float C_STOP_X = 0f, C_STOP_Z = -8f; // in front of the window
+    private static final float C_FACE_WINDOW = 180f;
+    private static final float C_LEAN = 10f;
+    private static final float C_LOOK = 25f;
+    private static final double C_LENGTH = 8.5;
+
     private void animateC(double t, double time) {
         float breath = (float) Math.sin(time * BREATH_SPEED);
         breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
         breathY  = 1f + BREATH_RISE * 0.4f * breath;
-        // TODO
+
+        // the straight line from the phone to the window
+        float dx = C_STOP_X - B_STOP_X;
+        float dz = C_STOP_Z - B_STOP_Z;
+        float distance = (float) Math.sqrt(dx * dx + dz * dz);
+        float travelHeading = (float) Math.toDegrees(Math.atan2(dx, dz));
+
+        // how far the tail had already rolled by the end of B, so it carries on from there
+        float bdx = B_STOP_X - START_X;
+        float bdz = B_STOP_Z - START_Z;
+        float bDistance = (float) Math.sqrt(bdx * bdx + bdz * bdz);
+
+        // turn away from the phone towards the window (0 - 0.4s)
+        float turn = (float) (t / 0.4);
+        if (turn > 1) turn = 1;
+        heading = B_FACE_PHONE + (travelHeading - B_FACE_PHONE) * turn;
+        headForward = 0f;
+        headSide = 0f;
+
+        // roll to the window
+        float roll = (float) ((t - 0.4) / 3.0);
+        if (roll < 0) roll = 0;
+        if (roll > 1) roll = 1;
+        posX = B_STOP_X + dx * roll;
+        posZ = B_STOP_Z + dz * roll;
+        tailRoll = (float) Math.toDegrees((bDistance + distance * roll) / TAIL_R);
+
+        // lean forward while rolling, ears trailing back
+        if (t > 0.4 && t < 3.4) {
+            float leanIn = (float) ((t - 0.4) / 0.3);
+            if (leanIn > 1) leanIn = 1;
+            leanForward = C_LEAN * leanIn;
+            earSwingL = 6f * leanIn;
+            earSwingR = 6f * leanIn;
+        }
+
+        // brakes
+        if (t >= 3.4) {
+            float brake = (float) ((t - 3.4) / 1.2);
+            if (brake > 1) brake = 1;
+            leanForward = C_LEAN * (float) Math.cos(Math.PI * 2.0 * brake) * (1f - brake);
+            float earRock = 10f * (float) Math.cos(Math.PI * 2.0 * brake) * (1f - brake);
+            earSwingL = earRock;
+            earSwingR = earRock;
+        }
+
+        // turn to face the window
+        if (t > 3.6) {
+            float face = (float) ((t - 3.6) / 0.6);
+            if (face > 1) face = 1;
+            heading = travelHeading + (C_FACE_WINDOW - travelHeading) * face;
+        }
+
+        // admire view
+        if (t > 4.4) {
+            // eyes widen and ears perk up (3.4 - 3.8s), then go back to normal (6.6 - 7.0s)
+            float wow = (float) ((t - 4.4) / 0.4);
+            if (wow > 1) wow = 1;
+            float calm = (float) ((t - 6.6) / 0.4);
+            if (calm < 0) calm = 0;
+            if (calm > 1) calm = 1;
+            float amazed = wow * (1f - calm);
+
+            eyeOpen = 1f + 0.3f * amazed;
+            earDroopL = 160f - 40f * amazed;
+            earDroopR = 160f - 40f * amazed;
+            headForward = -8f * amazed;
+            sprout.setMaterial(amazed > 0.5f ? MaterialConstants.antennaGreen : MaterialConstants.antennaOn);
+
+            float look = 0f;
+            if (t > 4.8 && t < 5.2) {
+                look = -C_LOOK * (float) ((t - 4.8) / 0.4);
+            } else if (t >= 5.2 && t < 5.8) {
+                look = -C_LOOK;
+            } else if (t >= 5.8 && t < 6.4) {
+                look = -C_LOOK + 2f * C_LOOK * (float) ((t - 5.8) / 0.6);
+            } else if (t >= 6.4 && t < 6.8) {
+                look = C_LOOK;
+            } else if (t >= 6.8 && t < 7.6) {
+                look = C_LOOK * (1f - (float) ((t - 6.8) / 0.8));
+            }
+            heading = C_FACE_WINDOW + look;
+
+            if (t > 4.8 && t < 7.6) {
+                float bounce = Math.abs((float) Math.sin((t - 4.8) * 7.0));
+                breathY += 0.04f * bounce;
+                breathXZ -= 0.02f * bounce;
+            }
+        }
+
+        if (t > C_LENGTH) {
+            eyeOpen = 1f;
+            earDroopL = 160f;
+            earDroopR = 160f;
+            headForward = 0f;
+            sprout.setMaterial(MaterialConstants.antennaOn);
+            nextStage(time);
+        }
     }
 
     // D: heads towards area 3
@@ -471,7 +574,7 @@ public final class Robot extends SceneObject {
         // TODO
     }
 
-    // E: meets the statue, gets scared and hurries away
+    // E: meets the statue, gets scared
     private void animateE(double t, double time) {
         float breath = (float) Math.sin(time * BREATH_SPEED);
         breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
@@ -479,7 +582,7 @@ public final class Robot extends SceneObject {
         // TODO
     }
 
-    // F: goes to the back of area 3, pauses, then reappears at A
+    // F: hurries to the back of area 3 then reappears at A
     private void animateF(double t, double time) {
         float breath = (float) Math.sin(time * BREATH_SPEED);
         breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
