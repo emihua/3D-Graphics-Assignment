@@ -58,6 +58,12 @@ public abstract class SceneObject {
         return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
     }
 
+    protected Model makePlane(GL3 gl, String name, Mat4 m, Shader shader, String texName, Material material) {
+        material.setDiffuseMap(textures.get(texName));
+        Mesh mesh = new Mesh(gl, Plane.vertices, Plane.indices);
+        return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
+    }
+
     // helper method to create a textured sphere
     protected Model makeTexturedSphere(GL3 gl, String name, Mat4 m, Shader shader, String diffuseName) {
         Material material = new Material(

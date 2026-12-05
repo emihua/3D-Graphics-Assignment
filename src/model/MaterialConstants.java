@@ -36,6 +36,14 @@ public class MaterialConstants {
         32f
     );
 
+    // Outside planes, never dark:
+    public static final Material outside = new Material(
+        new Vec3(1f, 1f, 1f),
+        new Vec3(1f, 1f, 1f),
+        new Vec3(0f, 0f, 0f),
+        1f
+    );
+
     // Walls of area 1 (cream)
     public static final Material creamWall = new Material (
         new Vec3(0.3f, 0.27f, 0.22f),
