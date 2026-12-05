@@ -371,6 +371,7 @@ public final class Robot extends SceneObject {
     private static final float B_STOP_X = -25f, B_STOP_Z = 0f;
     private static final float B_FACE_PHONE = 180f;
     private static final float B_LEAN = 12f;
+    private static final double B_LENGTH = 8.8f;
     private void animateB(double t, double time) {
         float breath = (float) Math.sin(time * BREATH_SPEED);
         breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
@@ -430,8 +431,20 @@ public final class Robot extends SceneObject {
             heading = travelHeading + (B_FACE_PHONE - travelHeading) * face;
         }
 
-        // TODO: triggers phoen to change display when near, opening the message
-        // TODO: eyes narrow to read the message, going left to right
+        // eyes squint to read message
+        if (t > 6.2) {
+            float squint = (float) ((t - 6.2) / 0.3);
+            if (squint > 1) squint = 1;
+            float unsquint = (float) ((t - 8.0) / 0.3);
+            if (unsquint < 0) unsquint = 0;
+            if (unsquint > 1) unsquint = 1;
+            eyeOpen = 1f - 0.5f * squint + 0.5f * unsquint;
+        }
+
+        if (t > B_LENGTH) {
+            eyeOpen = 1f;
+            nextStage(time);
+        }
     }
 
     // C: goes to the window and admires the view
