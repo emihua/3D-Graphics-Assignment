@@ -45,6 +45,8 @@ public final class Robot extends SceneObject {
     private static final float EAR_Y = HEAD_H / 2f * 0.6f; 
     private static final float NECK_Y = BODY_H / 2f * 0.75f; // height of the neck above the body's centre
 
+    private float lastX = START_X, lastZ = START_Z; // tracking where last position is
+
     private SGNode root;
     private SGTransformNode move, tailSpin, lean, headTilt, breathe, neck;
     private SGTransformNode eyeL, eyeR, earL, earR;
@@ -54,7 +56,6 @@ public final class Robot extends SceneObject {
     // starting position
     private static final float START_X = -33f, START_Z = 8f, START_HEADING = 90f;
     private float posX = START_X, posZ = START_Z, heading = START_HEADING;
-    private float tailRoll = 0f; // tail spin 
     private float leanForward = 0f, leanSide = 0f;// whole robot, about the tail
     private float headForward = 0f, headSide = 0f; // head, about the neck
     private float eyeOffsetX = 0f, eyeOffsetY = 0f;// eyes slide relative to the head
@@ -62,6 +63,7 @@ public final class Robot extends SceneObject {
     private float earDroopL = 160f, earDroopR = 160f; // 0 = straight up, 180 = hanging straight down
     private float earSwingL = 0f, earSwingR = 0f;
     private float breathXZ = 1f, breathY = 1f; // body breathing scale
+    private float tailRoll = 0f;
 
     private boolean awake = false;
     private int stage = 0;
@@ -217,8 +219,6 @@ public final class Robot extends SceneObject {
         heading = degrees; applyPose(); 
     }
 
-    public void setTailRoll(float degrees) { tailRoll = degrees; applyPose(); }
-
     public void setLean(float forward, float side) { 
         leanForward = forward; leanSide = side; applyPose(); 
     }
@@ -251,11 +251,12 @@ public final class Robot extends SceneObject {
         posX = START_X;
         posZ = START_Z;
         heading = START_HEADING;
-        tailRoll = 0f;
         leanForward = 0f;
         leanSide = 0f;
         eyeOffsetX = 0f;
         eyeOffsetY = 0f;
+        lastX = START_X; 
+        lastZ = START_Z;
         applyPose();
     }
 
@@ -289,6 +290,10 @@ public final class Robot extends SceneObject {
                 case 5: animateF(t, time); break;
             }
         }
+        float mx = posX - lastX, mz = posZ - lastZ;
+        tailRoll += (float) Math.toDegrees(Math.sqrt(mx * mx + mz * mz) / TAIL_R);
+        lastX = posX;
+        lastZ = posZ;
         applyPose();
     }
 
@@ -383,7 +388,7 @@ public final class Robot extends SceneObject {
         if (roll > 1) roll = 1;
         posX = START_X + dx * roll;
         posZ = START_Z + dz * roll;
-        tailRoll = (float) Math.toDegrees(distance * roll / TAIL_R);
+       
 
         // lean a bit forward while rolling
         if (t > 0.3 && t < 2.0) {
@@ -465,11 +470,6 @@ public final class Robot extends SceneObject {
         float distance = (float) Math.sqrt(dx * dx + dz * dz);
         float travelHeading = (float) Math.toDegrees(Math.atan2(dx, dz));
 
-        // how far the tail had already rolled by the end of B, so it carries on from there
-        float bdx = B_STOP_X - START_X;
-        float bdz = B_STOP_Z - START_Z;
-        float bDistance = (float) Math.sqrt(bdx * bdx + bdz * bdz);
-
         // turn away from the phone towards the window (0 - 0.4s)
         float turn = (float) (t / 0.4);
         if (turn > 1) turn = 1;
@@ -483,7 +483,6 @@ public final class Robot extends SceneObject {
         if (roll > 1) roll = 1;
         posX = B_STOP_X + dx * roll;
         posZ = B_STOP_Z + dz * roll;
-        tailRoll = (float) Math.toDegrees((bDistance + distance * roll) / TAIL_R);
 
         // lean forward while rolling, ears trailing back
         if (t > 0.4 && t < 3.4) {
@@ -567,14 +566,7 @@ public final class Robot extends SceneObject {
 
         float dx = D_STOP_X - C_STOP_X;
         float dz = D_STOP_Z - C_STOP_Z;
-        float distance = (float) Math.sqrt(dx * dx + dz * dz);
         float travelHeading = (float) Math.toDegrees(Math.atan2(dx, dz));
-
-        float bdx = B_STOP_X - START_X;
-        float bdz = B_STOP_Z - START_Z;
-        float cdx = C_STOP_X - B_STOP_X;
-        float cdz = C_STOP_Z - B_STOP_Z;
-        float rolledSoFar = (float) (Math.sqrt(bdx * bdx + bdz * bdz) + Math.sqrt(cdx * cdx + cdz * cdz));
 
         float turn = (float) (t / 0.4);
         if (turn > 1) turn = 1;
@@ -587,7 +579,6 @@ public final class Robot extends SceneObject {
         if (roll > 1) roll = 1;
         posX = C_STOP_X + dx * roll;
         posZ = C_STOP_Z + dz * roll;
-        tailRoll = (float) Math.toDegrees((rolledSoFar + distance * roll) / TAIL_R);
 
         if (t > 0.4 && t < 2.4) {
             float leanIn = (float) ((t - 0.4) / 0.3);
