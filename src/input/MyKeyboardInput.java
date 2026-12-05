@@ -4,8 +4,9 @@ import java.awt.event.*;
 
 public class MyKeyboardInput extends KeyAdapter {
     private Camera camera;
-    public static boolean spotOn = true; // added to allow toggling of the spotlight on and off with the 'L' key
-    public static boolean dim = false; // added to allow the spotlight to be dimmed when the 'K' key is pressed
+    public static boolean spotOn = true;
+    public static boolean dim = false;
+    public static boolean robotStart = false;
 
     public MyKeyboardInput(Camera camera) {
         this.camera = camera;
@@ -16,7 +17,14 @@ public class MyKeyboardInput extends KeyAdapter {
      * This code is not my own work.
      * @param e the key event
      * 
-     * Additions to the code inlude the ability to toggle the spotlight on and off when the 'L' key is pressed.
+     * Additions to the code inlude: 
+     * - ability to toggle the spotlight on and off with 'L' key
+     * - ability to dim the spotlight with the 'K' key when spotlight is on
+     * - ability to start robot animation with 'O' key
+     * - ability to pause robot animation with 'P' key
+     * - ability to reset robot animaiton with 'R' key
+     * - ability to toggle world illumination with 'G' key
+     * 
      */
 
     public void keyPressed(KeyEvent e) {
@@ -32,6 +40,13 @@ public class MyKeyboardInput extends KeyAdapter {
                 dim = !dim;
                 return;
             }
+        }
+
+        if (keyCode == KeyEvent.VK_O) {
+            if (!robotStart) {
+                robotStart = true;
+            }
+            return;
         }
 
         if (e.getModifiersEx() == java.awt.event.InputEvent.SHIFT_DOWN_MASK) {

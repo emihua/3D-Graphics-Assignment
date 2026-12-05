@@ -70,9 +70,9 @@ public final class Robot extends SceneObject {
         Shader texShader   = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_window.txt");
         Shader plainShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_robot.txt");
 
-        Model body = makeTexturedSphere(gl, "robotBody", new Mat4(1), texShader, "temp");
-        Model head = makeTexturedSphere(gl, "robotHead", new Mat4(1), texShader, "temp");
-        Model tail = makeTexturedSphere(gl, "robotTail", new Mat4(1), texShader, "temp");
+        Model body = makeTexturedSphere(gl, "robotBody", new Mat4(1), texShader, "temp1", MaterialConstants.robotMetal);
+        Model head = makeTexturedSphere(gl, "robotHead", new Mat4(1), texShader, "temp1", MaterialConstants.robotMetal);
+        Model tail = makeTexturedSphere(gl, "robotTail", new Mat4(1), texShader, "temp1", MaterialConstants.robotMetal);
 
         Model visor = makePlainSphere(gl, "robotVisor", new Mat4(1),  MaterialConstants.robotVisor, plainShader);
         Model ear = makePlainSphere(gl, "robotEar", new Mat4(1), MaterialConstants.robotMetal, plainShader); 
@@ -293,14 +293,65 @@ public final class Robot extends SceneObject {
         leanSide = 0f;
     }
 
+    // A: Robbie wakes up 
+    private static final double A_LENGTH = 5.5;
     private void animateA(double t, double time) {
-        // TODO: eyes open and switch on - some random flashing (maybe intermediate emission glow)
-        // TODO: blinks a few times 
-        // TODO: sprout on head turns on 
+        float breath = (float) Math.sin(time * BREATH_SPEED);
+        breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
+        breathY  = 1f + BREATH_RISE * 0.4f * breath;
+
+        // eyes open between 0.3 and 1.2 seconds
+        float open = (float) ((t - 0.3) / 1.2);
+        if (open < 0) open = 0;
+        if (open > 1) open = 1;
+        eyeOpen = 0.12f + 0.88f * open;   
+
+        // lift head up
+        float wake = (float) (t / 2.0);
+        if (wake > 1) wake = 1;
+        headSide = SLEEP_HEAD_SIDE * (1f - wake);
+        headForward = SLEEP_HEAD_FWD  * (1f - wake);
+
+        // blinking
+        if ((t > 2.0 && t < 2.15) || (t > 2.5 && t < 2.65)) {
+            eyeOpen = 0.1f;
+        }
+
+        // eye turns on
+        if (t < 0.5) {
+            eye.setMaterial(MaterialConstants.robotEyeOff);
+        } else if (t < 1.2) {
+            boolean flick = ((int) (t * 12)) % 3 != 0;
+            eye.setMaterial(flick ? MaterialConstants.robotEyeDim : MaterialConstants.robotEyeOff);
+        } else if (t < 1.8) {
+            eye.setMaterial(MaterialConstants.robotEyeDim);
+        } else {
+            eye.setMaterial(MaterialConstants.robotEye);
+        }
+
+        // antenna on
+        boolean antennaLit = t > 3.6 || (t > 2.8 && t < 2.95) || (t > 3.15 && t < 3.3);
+        sprout.setMaterial(antennaLit ? MaterialConstants.antennaOn : MaterialConstants.antennaOff);
+
+        // ears to normal
+        float alert = (float) ((t - 3.6) / 0.6);
+        if (alert < 0) alert = 0;
+        if (alert > 1) alert = 1;
+        earDroopL = 160f;
+        earDroopR = 150f + 10f * alert;
+
+        if (t > A_LENGTH) {
+            nextStage(time);
+        }
     }
 
     // B: rolls to the phone and reads the message
     private void animateB(double t, double time) {
+        float breath = (float) Math.sin(time * BREATH_SPEED);
+        breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
+        breathY  = 1f + BREATH_RISE * 0.4f * breath;
+
+        
         // TODO lowly rolls towards phone
         // TODO: bobbing about while rolling 
         // TODO: triggers phoen to change display when near, opening the message
@@ -309,21 +360,33 @@ public final class Robot extends SceneObject {
 
     // C: goes to the window and admires the view
     private void animateC(double t, double time) {
+        float breath = (float) Math.sin(time * BREATH_SPEED);
+        breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
+        breathY  = 1f + BREATH_RISE * 0.4f * breath;
         // TODO
     }
 
     // D: heads towards area 3
     private void animateD(double t, double time) {
+        float breath = (float) Math.sin(time * BREATH_SPEED);
+        breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
+        breathY  = 1f + BREATH_RISE * 0.4f * breath;
         // TODO
     }
 
     // E: meets the statue, gets scared and hurries away
     private void animateE(double t, double time) {
+        float breath = (float) Math.sin(time * BREATH_SPEED);
+        breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
+        breathY  = 1f + BREATH_RISE * 0.4f * breath;
         // TODO
     }
 
     // F: goes to the back of area 3, pauses, then reappears at A
     private void animateF(double t, double time) {
+        float breath = (float) Math.sin(time * BREATH_SPEED);
+        breathXZ = 1f + BREATH_WIDEN * 0.4f * breath;
+        breathY  = 1f + BREATH_RISE * 0.4f * breath;
         // TODO
     }
 

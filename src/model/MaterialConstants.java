@@ -57,7 +57,7 @@ public class MaterialConstants {
         new Vec3(0.35f, 0.35f, 0.38f),
         new Vec3(0.88f, 0.90f, 0.93f), 
         new Vec3(0.85f, 0.85f, 0.90f),
-        64f
+        32f
     );
 
     // robbie's blue glowing eyes (on)
@@ -67,6 +67,15 @@ public class MaterialConstants {
         new Vec3(0.6f, 0.6f, 0.6f),
         new Vec3(0.45f, 0.8f, 1f),
         64f
+    );
+
+    // robbie's eyes intermediate dim (on - waking up)
+    public static final Material robotEyeDim = new Material(
+        new Vec3(0.06f, 0.09f, 0.12f),
+        new Vec3(0.3f, 0.5f, 0.6f),
+        new Vec3(0.45f, 0.45f, 0.45f),
+        new Vec3(0.22f, 0.4f, 0.5f),
+        48f
     );
 
     // robbie's eyes (off)
