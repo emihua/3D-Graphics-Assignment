@@ -38,7 +38,7 @@ public final class Robot extends SceneObject {
     private static final float EAR_X = HEAD_W / 2f * 0.8f; // ear hinges at the sides of the head
     private static final float EAR_Y = HEAD_H / 2f * 0.6f; 
     private static final float NECK_Y = BODY_H / 2f * 0.75f; // height of the neck above the body's centre
-
+    private static final float STATUE_X = 25f, STATUE_Z = -7.8f;
     private float lastX = START_X, lastZ = START_Z; // tracking where last position is
 
     private SGNode root;
@@ -296,12 +296,10 @@ public final class Robot extends SceneObject {
 
     private void sleeping(double time) {
         float breath = (float) Math.sin(time * BREATH_SPEED);
-
         breathXZ = 1f + BREATH_WIDEN * breath;
         breathY = 1f + BREATH_RISE * breath;
         headSide = SLEEP_HEAD_SIDE + SLEEP_HEAD_SWAY * breath;
         headForward = SLEEP_HEAD_FWD + SLEEP_HEAD_SWAY * 0.5f * breath;
-
         eyeOpen = 0.12f;
         eye.setMaterial(MaterialConstants.robotEyeOff);
         sprout.setMaterial(MaterialConstants.antennaOff);
@@ -580,29 +578,141 @@ public final class Robot extends SceneObject {
             earSwingR = earRock;
         }
 
+        float faceStatue = (float) Math.toDegrees(Math.atan2(STATUE_X - D_STOP_X, STATUE_Z - D_STOP_Z));
         if (t > 2.5) {
             float face = (float) ((t - 2.5) / 0.5);
             if (face > 1) face = 1;
-            heading = travelHeading + (D_FACE_AREA3 - travelHeading) * face;
+            heading = travelHeading + (faceStatue - travelHeading) * face;
         }
 
-        if (t > 4.0) {
+        // shrinks in fear but peers at it curiously (3.4 - 3.9s)
+        if (t > 3.4) {
+            float fear = (float) ((t - 3.4) / 0.5);
+            if (fear > 1) fear = 1;
+            breathY *= 1f - 0.12f * fear;
+            breathXZ *= 1f + 0.06f * fear;
+            earDroopL = 160f + 15f * fear;
+            earDroopR = 160f + 15f * fear;
+            leanForward = -6f * fear;
+            headSide = 10f * fear;
+            headForward = 6f * fear;
+            eyeOpen = 1f + 0.15f * fear;
+        }
+
+        if (t > 4.5) {
             nextStage(time);
         }
     }
 
     // E: meets the statue, gets scared
+    private static final float E_STOP_X = 25f, E_STOP_Z = -1f;   // just in front of the statue's face
+    private static final float E_FACE_STATUE = 180f;             // facing the statue from the front
     private void animateE(double t, double time) {
-  
-        if (t > 4.0) {
+        float faceStatue = (float) Math.toDegrees(Math.atan2(STATUE_X - D_STOP_X, STATUE_Z - D_STOP_Z));
+        float dx = E_STOP_X - D_STOP_X;
+        float dz = E_STOP_Z - D_STOP_Z;
+        float travelHeading = (float) Math.toDegrees(Math.atan2(dx, dz));
+
+        // turns towards the front of the statue (0 - 0.4s)
+        float turn = (float) (t / 0.4);
+        if (turn > 1) turn = 1;
+        heading = faceStatue + (travelHeading - faceStatue) * turn;
+
+        // creeps forward slowly (0.4 - 3.4s)
+        float s = (float) ((t - 0.4) / 6.0);
+        if (s < 0) s = 0;
+        if (s > 1) s = 1;
+        float roll = s - (float) (Math.sin(Math.PI * 2.0 * 4 * s) / (Math.PI * 2.0 * 4)); // stop-start
+        posX = D_STOP_X + dx * roll;
+        posZ = D_STOP_Z + dz * roll;
+
+        // turns to face the statue as he arrives (2.6 - 3.1s)
+        if (t > 5.6) {
+            float face = (float) ((t - 5.6) / 0.6);
+            if (face > 1) face = 1;
+            heading = travelHeading + (E_FACE_STATUE - travelHeading) * face;
+        }
+
+        // still crouched and nervous from D, trembling a little
+        float tremble = 1.5f * (float) Math.sin(t * 30);
+        breathY *= 0.88f;
+        breathXZ *= 1.06f;
+        earDroopL = 175f;
+        earDroopR = 175f;
+        leanForward = -6f;
+        headSide = 10f + tremble;
+        headForward = 6f;
+        eyeOpen = 1.15f;
+
+        // statue's face changes at ~3.1s (within 7), he jumps 0.2s later
+        if (t > 6.6) {
+            float jump = (float) ((t - 6.6) / 0.15);
+            if (jump > 1) jump = 1;
+            breathY *= 1f + 0.45f * jump;
+            breathXZ *= 1f - 0.15f * jump;
+            eyeOpen = 1.15f + 0.35f * jump;
+            earDroopL = 175f - 155f * jump;
+            earDroopR = 175f - 155f * jump;
+            leanForward = -6f - 12f * jump;
+            headForward = 6f - 18f * jump;
+            headSide = (10f + tremble) * (1f - jump);
+
+            boolean flash = ((int) (t * 10)) % 2 == 0;
+            sprout.setMaterial(flash ? MaterialConstants.antennaRed : MaterialConstants.antennaOff);
+        }
+
+        if (t > 7.2) {
             nextStage(time);
         }
     }
 
     // F: hurries to the back of area 3 then reappears at A
+    private static final float F_STOP_X = 28f, F_STOP_Z = 10f;
     private void animateF(double t, double time) {
+        float faceStatue = E_FACE_STATUE;
+        float dx = F_STOP_X - E_STOP_X;
+        float dz = F_STOP_Z - E_STOP_Z;
+        float runHeading = (float) Math.toDegrees(Math.atan2(dx, dz));
 
-        if (t > 4.0) {
+        // spin round the short way (0 - 0.2s)
+        float turnBy = runHeading - faceStatue;
+        if (turnBy > 180) turnBy -= 360;
+        if (turnBy < -180) turnBy += 360;
+        float turn = (float) (t / 0.2);
+        if (turn > 1) turn = 1;
+        heading = faceStatue + turnBy * turn;
+
+        // runs fast (0.15 - 1.35s)
+        float run = (float) ((t - 0.15) / 1.2);
+        if (run < 0) run = 0;
+        if (run > 1) run = 1;
+        posX = E_STOP_X + dx * run;
+        posZ = E_STOP_Z + dz * run;
+
+        // throws himself forward, ears flat back
+        float lunge = (float) (t / 0.25);
+        if (lunge > 1) lunge = 1;
+        leanForward = -18f + 40f * lunge;
+        headForward = -12f;
+        headSide = 0f;
+        eyeOpen = 1.5f;
+        earDroopL = 20f;
+        earDroopR = 20f;
+        earSwingL = 35f * lunge;
+        earSwingR = 35f * lunge;
+
+        // stays stretched and hops while running
+        float hop = run < 1 ? Math.abs((float) Math.sin(t * 16)) : 0f;
+        breathY *= 1.28f - 0.1f * lunge + 0.15f * hop;
+        breathXZ *= 0.9f - 0.05f * hop;
+
+        boolean flash = ((int) (t * 10)) % 2 == 0;
+        sprout.setMaterial(flash ? MaterialConstants.antennaRed : MaterialConstants.antennaOff);
+
+        // pauses at the back, then disappears and goes back to A
+        if (t > 2.0) {
+            earSwingL = 0f;
+            earSwingR = 0f;
             nextStage(time);
         }
     }

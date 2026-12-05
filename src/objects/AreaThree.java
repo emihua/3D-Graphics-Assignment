@@ -36,5 +36,7 @@ public final class AreaThree extends SceneObject {
         statue.setSpotLight(spot);
     }
 
-    
+    public void setRobotNear(boolean near) {
+        statue.setRobotNear(near);
+    }
 }

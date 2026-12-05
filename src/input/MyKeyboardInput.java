@@ -6,6 +6,7 @@ public class MyKeyboardInput extends KeyAdapter {
     private Camera camera;
     public static boolean spotOn = true;
     public static boolean dim = false;
+    public static boolean worldOn = true;
     public static boolean robotStart = false;
     public static boolean robotReset = false;
 
@@ -33,6 +34,11 @@ public class MyKeyboardInput extends KeyAdapter {
 
         if (keyCode == KeyEvent.VK_L) {
             spotOn = !spotOn;
+            return;
+        }
+
+        if (keyCode == KeyEvent.VK_G) {
+            worldOn = !worldOn;
             return;
         }
 

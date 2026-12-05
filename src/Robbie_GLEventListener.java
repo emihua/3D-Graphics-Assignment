@@ -111,14 +111,25 @@ public class Robbie_GLEventListener implements GLEventListener {
         }
         robbie.update(elapsed);
 
+        // Check world light on/off
+        light.setMaterial(
+            MyKeyboardInput.worldOn ? MaterialConstants.dullWhiteLightSource : MaterialConstants.worldLightOff
+        );
+
         // Proximity check for phone: 
         float toPhoneX = robbie.getX() - (-25f);
         float toPhoneZ = robbie.getZ() - (-7.8f);
         float phoneDistance = (float) Math.sqrt(toPhoneX * toPhoneX + toPhoneZ * toPhoneZ);
         phone.setRobotNear(phoneDistance < 8.5f);
 
+        // Proximity check for statue
+        float toStatueX = robbie.getX() - 25f;
+        float toStatueZ = robbie.getZ() - (-7.8f);
+        float statueDistance = (float) Math.sqrt(toStatueX * toStatueX + toStatueZ * toStatueZ);
+        areaThree.setRobotNear(statueDistance < 7f);
+
         // General:
-        light.render(gl);
+        //light.render(gl);
         floor.render(gl);
         wall.render(gl);
         robbie.render(gl);

@@ -10,8 +10,7 @@ import com.jogamp.opengl.util.texture.Texture;
  * Represents a phone on a stand in the scene comprised of 6 cubes and one plane:
  * 5 cubes for the body, 1 cube for the stand, and 1 plane for the screen glowing effect. 
  * 
- * @author Emily Huang 
- * @version 1.0 (13/11/2026)
+ * @author Emily Huang
  */
 
 public final class Phone {
