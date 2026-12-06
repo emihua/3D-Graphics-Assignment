@@ -29,6 +29,42 @@ public abstract class SceneObject {
         this.textures = textures;
     }
 
+    // Cubes:
+    protected Model makeCube(GL3 gl, String name, Mat4 m, Shader shader, Material material) {
+        Mesh mesh = new Mesh(gl, Cube.vertices, Cube.indices);
+        return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
+    }
+
+    protected Model makeCube(GL3 gl, String name, Mat4 m, Shader shader, Material material, String texName) {
+        Material textured = material.clone();
+        textured.setDiffuseMap(textures.get(texName));
+        return makeCube(gl, name, m, shader, textured);
+    }
+
+    // Planes:
+    protected Model makePlane(GL3 gl, String name, Mat4 m, Shader shader, Material material) {
+        Mesh mesh = new Mesh(gl, Plane.vertices, Plane.indices);
+        return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
+    }
+
+    protected Model makePlane(GL3 gl, String name, Mat4 m, Shader shader, Material material, String texName) {
+        Material textured = material.clone();
+        textured.setDiffuseMap(textures.get(texName));
+        return makePlane(gl, name, m, shader, textured);
+    }
+
+    // Spheres:
+    protected Model makeSphere(GL3 gl, String name, Mat4 m, Shader shader, Material material) {
+        Mesh mesh = new Mesh(gl, Sphere.vertices, Sphere.indices);
+        return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
+    }
+
+    protected Model makeSphere(GL3 gl, String name, Mat4 m, Shader shader, Material material, String texName) {
+        Material textured = material.clone();
+        textured.setDiffuseMap(textures.get(texName));
+        return makeSphere(gl, name, m, shader, textured);
+    }
+
     protected Model makeTexturedCube(GL3 gl, String name, Mat4 m, Shader shader, String texName) {
         Material material = new Material(
             new Vec3(1f, 1f, 1f), 
@@ -44,17 +80,6 @@ public abstract class SceneObject {
     protected Model makePlainCube(GL3 gl, String name, Mat4 m, Vec3 colour, Shader shader) {
         Mesh mesh = new Mesh(gl, Cube.vertices, Cube.indices);
         Material material = new Material(colour, colour, new Vec3(0.2f, 0.2f, 0.2f), 32f);
-        return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
-    }
-
-    protected Model makePlainCube(GL3 gl, String name, Mat4 m, Material material, Shader shader) {
-        Mesh mesh = new Mesh(gl, Cube.vertices, Cube.indices);
-        return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
-    }
-
-    // helper method to create a plane
-    protected Model makePlane(GL3 gl, String name, Mat4 m, Shader shader, Material material) {
-        Mesh mesh = new Mesh(gl, Plane.vertices, Plane.indices);
         return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
     }
 

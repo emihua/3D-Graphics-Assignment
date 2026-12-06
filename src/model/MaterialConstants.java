@@ -29,14 +29,12 @@ public class MaterialConstants {
     );
 
     // Additional materials:
-
     public static final Material worldLightOff = new Material(
         new Vec3(0.08f, 0.08f, 0.1f),
         new Vec3(0f, 0f, 0f),
         new Vec3(0f, 0f, 0f), 
         32f
     );
-
 
     public static final Material spotLight = new Material(
         new Vec3(0f, 0f, 0f), 
@@ -66,6 +64,13 @@ public class MaterialConstants {
         new Vec3(0.20f, 0.13f, 0.09f),
         new Vec3(0.46f, 0.33f, 0.23f),
         new Vec3(0.08f, 0.08f, 0.08f),
+        8f
+    );
+
+    public static final Material plainDull = new Material(
+        new Vec3(1f, 1f, 1f), 
+        new Vec3(1f, 1f, 1f), 
+        new Vec3(0.2f, 0.2f, 0.2f), 
         8f
     );
 
@@ -155,6 +160,8 @@ public class MaterialConstants {
         new Vec3(0,0,0), 
         1f
     );
+
+    
 
     // End of additional materials
 

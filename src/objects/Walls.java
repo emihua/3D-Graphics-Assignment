@@ -39,65 +39,59 @@ public final class Walls extends SceneObject {
         Shader wallShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_cube_01.txt");
         Shader texturedWallShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_standard_d.txt");
 
-        // cream coloured wall for area 1
-        leftWall = makePlainCube(
-            gl, "leftWall",
+        leftWall = makeCube( // area 1, left wall, cream colour
+            gl, "leftWall", 
             Mat4.multiply(
                 Mat4Transform.translate(-ROOM_WIDTH / 2f, WALL_HEIGHT / 2f, 0),
                 Mat4Transform.scale(THICKNESS, WALL_HEIGHT, ROOM_DEPTH)
-            ),
-            MaterialConstants.creamWall, wallShader
+            ), 
+            wallShader, MaterialConstants.creamWall
         );
 
-        // cream coloured wall for area 1
-        backLeft = makePlainCube(
+        backLeft = makeCube( // area 1, back wall, cream colour
             gl, "backLeft",
             Mat4.multiply(
                 Mat4Transform.translate(-sideX, WALL_HEIGHT / 2f, backZ),
                 Mat4Transform.scale(sideW, WALL_HEIGHT, THICKNESS)
             ),
-            MaterialConstants.creamWall, wallShader
+            wallShader, MaterialConstants.creamWall
         );
 
-        // dark brown wall for area 3
-        rightWall = makePlainCube(
-            gl, "rightWall",
+        rightWall = makeCube( // area 3, right wall, brown colour
+            gl, "rightWall", 
             Mat4.multiply(
                 Mat4Transform.translate(ROOM_WIDTH / 2f, WALL_HEIGHT / 2f, 0),
                 Mat4Transform.scale(THICKNESS, WALL_HEIGHT, ROOM_DEPTH)
-            ),
-            MaterialConstants.darkBrownWall, wallShader
-        );
+            ), 
+            wallShader, MaterialConstants.darkBrownWall);
 
-        // dark brown wall for area 3
-        backRight = makePlainCube(
-            gl, "backRight",
+        backRight = makeCube( // area 3, back wall, brown colour
+            gl, "backRight", 
             Mat4.multiply(
                 Mat4Transform.translate(sideX, WALL_HEIGHT / 2f, backZ),
                 Mat4Transform.scale(sideW, WALL_HEIGHT, THICKNESS)
-            ),
-            MaterialConstants.darkBrownWall, wallShader
+            ), 
+            wallShader, MaterialConstants.darkBrownWall
         );
 
-        // textured stone wall above the window for area 2
-        backTop = makeTexturedCube(
-            gl, "backTop",
+        backTop = makeCube( // area 2, stone wall above window
+            gl, "backTop", 
             Mat4.multiply(
                 Mat4Transform.translate(0, topY, backZ),
                 Mat4Transform.scale(WINDOW_WIDTH, topH, THICKNESS)
-            ),
-            texturedWallShader, "wall1"
+            ), 
+            texturedWallShader, MaterialConstants.plainDull, "wall1"
         );
 
-        // textured stone wall below the window for area 2 
-        backBottom = makeTexturedCube(
-            gl, "backBottom",
+        backBottom = makeCube( // area 2, stone wall below window
+            gl, "backBottom", 
             Mat4.multiply(
                 Mat4Transform.translate(0, WINDOW_BOTTOM / 2f, backZ),
                 Mat4Transform.scale(WINDOW_WIDTH, WINDOW_BOTTOM, THICKNESS)
-            ),
-            texturedWallShader, "wall1"
+            ), 
+            texturedWallShader, MaterialConstants.plainDull, "wall1"
         );
+
     }
 
     public void render(GL3 gl) {
