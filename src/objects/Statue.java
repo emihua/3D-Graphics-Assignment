@@ -58,7 +58,11 @@ public class Statue extends SceneObject{
         Shader plainShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_cube_01.txt");
 
         // Body with two faces: default and a different face when the robot is near
-        body = makeTexturedSphere(gl, "statueBody", new Mat4(1), texShader, "temp");
+        body = makeSphere(
+            gl, "statueBody", 
+            new Mat4(1), 
+            texShader, MaterialConstants.plainDull, "temp"
+        );
         normalFace = body.getMaterial();
 
         nearFace = new Material(new Vec3(1,1,1), new Vec3(1,1,1), new Vec3(0.2f,0.2f,0.2f), 32f);
@@ -102,26 +106,40 @@ public class Statue extends SceneObject{
 
         squash = new SGTransformNode("squash", new Mat4(1));
         
-        SGTransformNode bodyShape = new SGTransformNode(
-            "bodyShape",
-            placeObject(
-                new Mat4(1), 
-                Mat4Transform.rotateAroundY(180),
-                0f, 
-                BODY_H / 2f - CUTOFF, 0f, BODY_W, BODY_H, BODY_D
+        SGTransformNode bodyShape = new SGTransformNode("bodyShape",
+            Mat4.multiply(
+                Mat4Transform.translate(0f, BODY_H / 2f - CUTOFF, 0f),
+                Mat4.multiply(
+                    Mat4Transform.rotateAroundY(180), 
+                    Mat4Transform.scale(BODY_W, BODY_H, BODY_D)
+                )
             )
         );
 
         lampMount = new SGTransformNode("lampMount",
             Mat4Transform.translate(0f, BODY_H - CUTOFF - LAMP_SINK, 0f));
-        SGTransformNode stalkShape = new SGTransformNode("stalkShape",
-            placeObject(new Mat4(1), 0f, STALK_H / 2f, 0f, STALK_W, STALK_H, STALK_W));
+        SGTransformNode stalkShape = new SGTransformNode(
+            "stalkShape",
+            Mat4.multiply(
+                Mat4Transform.translate(0f, STALK_H / 2f, 0f), 
+                Mat4Transform.scale(STALK_W, STALK_H, STALK_W)
+            )
+        );
 
-        SGTransformNode bulbMount = new SGTransformNode("bulbMount",
-            Mat4Transform.translate(0f, STALK_H, 0f));
-        bulbDirection = new SGTransformNode("bulbDirection", new Mat4(1));
-        SGTransformNode bulbShape = new SGTransformNode("bulbShape",
-            placeObject(new Mat4(1), 0f, 0f, BULB_D * 0.3f, BULB_W, BULB_H, BULB_D));
+        SGTransformNode bulbMount = new SGTransformNode(
+            "bulbMount",
+            Mat4Transform.translate(0f, STALK_H, 0f)
+        );
+        bulbDirection = new SGTransformNode(
+            "bulbDirection", new Mat4(1)
+        );
+        SGTransformNode bulbShape = new SGTransformNode(
+            "bulbShape",
+            Mat4.multiply(
+                Mat4Transform.translate(0f, 0f, BULB_D * 0.3f), 
+                Mat4Transform.scale(BULB_W, BULB_H, BULB_D)
+            )
+        );
 
         // hierarchy
         root.addChild(place);

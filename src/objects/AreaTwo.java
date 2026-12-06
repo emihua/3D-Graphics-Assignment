@@ -49,12 +49,22 @@ public final class AreaTwo extends SceneObject {
         Material vMat = new Material(new Vec3(1,1,1), new Vec3(1,1,1), new Vec3(0.1f,0.1f,0.1f), 16f);
         vMat.setDiffuseMap(textures.get("vine1"));
         Mat4 faceSideways = Mat4.multiply(Mat4Transform.rotateAroundY(90), Mat4Transform.rotateAroundX(90));
-        vine1 = makePlane(gl, "vineLeft",
-            placeObject(new Mat4(1), faceSideways, -BOUNDARY_X, VINE_HEIGHT / 2f, 0f, VINE_DEPTH, 1f, VINE_HEIGHT),
-            vShader, vMat);
-        vine2 = makePlane(gl, "vineRight",
-            placeObject(new Mat4(1), faceSideways,  BOUNDARY_X, VINE_HEIGHT / 2f, 0f, VINE_DEPTH, 1f, VINE_HEIGHT),
-            vShader, vMat);
+        vine1 = makePlane(
+            gl, "vineLeft",
+            Mat4.multiply(
+                Mat4Transform.translate(-BOUNDARY_X, VINE_HEIGHT / 2f, 0f),
+                Mat4.multiply(faceSideways, Mat4Transform.scale(VINE_DEPTH, 1f, VINE_HEIGHT))
+            ),
+            vShader, vMat
+        );
+        vine2 = makePlane(
+            gl, "vineRight",
+            Mat4.multiply(
+                Mat4Transform.translate(BOUNDARY_X, VINE_HEIGHT / 2f, 0f),
+                Mat4.multiply(faceSideways, Mat4Transform.scale(VINE_DEPTH, 1f, VINE_HEIGHT))
+            ),
+            vShader, vMat
+        );
         
 
         // pillars next to the window
@@ -72,29 +82,32 @@ public final class AreaTwo extends SceneObject {
         Mat4 leftRot  = Mat4.multiply(Mat4Transform.rotateAroundY( angle), Mat4Transform.rotateAroundX(90));
         Mat4 rightRot = Mat4.multiply(Mat4Transform.rotateAroundY(-angle), Mat4Transform.rotateAroundX(90));
         
-        pillar1 = makePlane(gl, "pillarLeft",
-            placeObject(new Mat4(1), leftRot, -centreX, centreY, centreZ, panelWidth, 1f, PILLAR_HEIGHT),
-            vShader, p1Mat);
-
-        pillar2 = makePlane(gl, "pillarRight",
-            placeObject(new Mat4(1), rightRot, centreX, centreY, centreZ, panelWidth, 1f, PILLAR_HEIGHT),
-            vShader, p2Mat);
+        pillar1 = makePlane(
+            gl, "pillarLeft",
+            Mat4.multiply(
+                Mat4Transform.translate(-centreX, centreY, centreZ),
+                Mat4.multiply(leftRot, Mat4Transform.scale(panelWidth, 1f, PILLAR_HEIGHT))),
+            vShader, p1Mat
+        );
+        pillar2 = makePlane(
+            gl, "pillarRight",
+            Mat4.multiply(
+                Mat4Transform.translate(centreX, centreY, centreZ),
+                Mat4.multiply(rightRot, Mat4Transform.scale(panelWidth, 1f, PILLAR_HEIGHT))),
+            vShader, p2Mat
+        );
         
 
         // Window frame
         Material frameMat = new Material(new Vec3(1,1,1), new Vec3(1,1,1), new Vec3(0.1f,0.1f,0.1f), 16f);
         frameMat.setDiffuseMap(textures.get("window"));
-        windowFrame = makePlane(gl, "windowFrame", 
-            placeObject(
-                new Mat4(1), 
-                Mat4Transform.rotateAroundX(90),
-                0f, 
-                WINDOW_BOTTOM + WINDOW_HEIGHT / 2f, 
-                BACK_FACE_Z, WINDOW_WIDTH, 
-                1f, 
-                WINDOW_HEIGHT
-            ),  
-            vShader, frameMat);
+        windowFrame = makePlane(
+            gl, "windowFrame",
+            Mat4.multiply(
+                Mat4Transform.translate(0f, WINDOW_BOTTOM + WINDOW_HEIGHT / 2f, BACK_FACE_Z),
+                Mat4.multiply(Mat4Transform.rotateAroundX(90), Mat4Transform.scale(WINDOW_WIDTH, 1f, WINDOW_HEIGHT))),
+            vShader, frameMat
+        );
     }
 
     public void render(GL3 gl) {

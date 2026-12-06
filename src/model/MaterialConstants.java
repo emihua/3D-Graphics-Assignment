@@ -74,6 +74,30 @@ public class MaterialConstants {
         8f
     );
 
+    // Wood floor
+    public static final Material woodFloor = new Material(
+        new Vec3(1f, 1f, 1f), 
+        new Vec3(1f, 1f, 1f), 
+        new Vec3(0.6f, 0.6f, 0.6f), 
+        32f
+    );
+
+    // Marble floor
+    public static final Material marbleFloor = new Material(
+        new Vec3(1f, 1f, 1f), 
+        new Vec3(1f, 1f, 1f), 
+        new Vec3(0.9f, 0.9f, 0.9f), 
+        16f
+    );
+
+    // Grass floor
+    public static final Material grassFloor = new Material(
+        new Vec3(1f, 1f, 1f), 
+        new Vec3(1f, 1f, 1f), 
+        new Vec3(0.1f, 0.1f, 0.1f), 
+        16f
+    );
+
     // Shiny metal for robot Robbie
     public static final Material robotMetal = new Material(
         new Vec3(0.35f, 0.35f, 0.38f),

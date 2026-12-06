@@ -68,14 +68,14 @@ public final class Robot extends SceneObject {
         Shader texShader   = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_window.txt");
         Shader plainShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_robot.txt");
 
-        Model body = makeTexturedSphere(gl, "robotBody", new Mat4(1), texShader, "temp1", MaterialConstants.robotMetal);
-        Model head = makeTexturedSphere(gl, "robotHead", new Mat4(1), texShader, "temp1", MaterialConstants.robotMetal);
-        Model tail = makeTexturedSphere(gl, "robotTail", new Mat4(1), texShader, "temp1", MaterialConstants.robotMetal);
-        Model visor = makePlainSphere(gl, "robotVisor", new Mat4(1),  MaterialConstants.robotVisor, plainShader);
-        Model ear = makePlainSphere(gl, "robotEar", new Mat4(1), MaterialConstants.robotMetal, plainShader); 
-        Model stalk = makePlainSphere(gl, "robotStalk", new Mat4(1), MaterialConstants.robotMetal, plainShader);
-        sprout = makePlainSphere(gl, "robotSprout", new Mat4(1), MaterialConstants.antennaOff, plainShader);
-        eye = makePlainSphere(gl, "robotEye", new Mat4(1), MaterialConstants.robotEyeOff, plainShader);
+        Model body = makeSphere(gl, "robotBody", new Mat4(1), texShader, MaterialConstants.robotMetal, "temp1");
+        Model head = makeSphere(gl, "robotHead", new Mat4(1), texShader, MaterialConstants.robotMetal, "temp1");
+        Model tail = makeSphere(gl, "robotTail", new Mat4(1), texShader, MaterialConstants.robotMetal, "temp1");
+        Model visor = makeSphere(gl, "robotVisor", new Mat4(1), plainShader, MaterialConstants.robotVisor);
+        Model ear = makeSphere(gl, "robotEar", new Mat4(1), plainShader, MaterialConstants.robotMetal);
+        Model stalk = makeSphere(gl, "robotStalk", new Mat4(1), plainShader, MaterialConstants.robotMetal);
+        sprout = makeSphere(gl, "robotSprout", new Mat4(1), plainShader, MaterialConstants.antennaOff);
+        eye = makeSphere(gl, "robotEye", new Mat4(1), plainShader, MaterialConstants.robotEyeOff);
 
         root = new SGNameNode("robot");
         move = new SGTransformNode("move", new Mat4(1));
@@ -92,47 +92,65 @@ public final class Robot extends SceneObject {
         breathe = new SGTransformNode("breathe", new Mat4(1));
         
         SGTransformNode bodyShape = new SGTransformNode("bodyShape",
-            placeObject(new Mat4(1), Mat4Transform.rotateAroundY(180), 0f, 0f, 0f, BODY_W, BODY_H, BODY_D));
+            Mat4.multiply(Mat4Transform.rotateAroundY(180), Mat4Transform.scale(BODY_W, BODY_H, BODY_D)));
         neck = new SGTransformNode("neck", Mat4Transform.translate(0f, NECK_Y, 0f));
         headTilt = new SGTransformNode("headTilt", new Mat4(1));
         SGTransformNode headPlace = new SGTransformNode("headPlace",
             Mat4Transform.translate(0f, HEAD_H / 2f * 0.75f, 0f));
         SGTransformNode headShape = new SGTransformNode("headShape",
-            placeObject(new Mat4(1), Mat4Transform.rotateAroundY(180), 0f, 0f, 0f, HEAD_W, HEAD_H, HEAD_D));
-
+            Mat4.multiply(
+                Mat4Transform.rotateAroundY(180), 
+                Mat4Transform.scale(HEAD_W, HEAD_H, HEAD_D)));
         SGTransformNode visorShape = new SGTransformNode("visorShape",
-            placeObject(new Mat4(1), 0f, 0f, VISOR_Z, VISOR_W, VISOR_H, VISOR_D));
+            Mat4.multiply(
+                Mat4Transform.translate(0f, 0f, VISOR_Z), 
+                Mat4Transform.scale(VISOR_W, VISOR_H, VISOR_D)));
 
         // eyes
         eyeL = new SGTransformNode("eyeL", new Mat4(1));
         eyeR = new SGTransformNode("eyeR", new Mat4(1));
         SGTransformNode eyeLShape = new SGTransformNode("eyeLShape",
-            placeObject(new Mat4(1),
-                Mat4.multiply(Mat4Transform.rotateAroundY(-EYE_TURN), Mat4Transform.rotateAroundX(-EYE_TILT)),
-                0f, 0f, 0f, EYE_W, EYE_H, EYE_D));
+            Mat4.multiply(Mat4Transform.rotateAroundY(-EYE_TURN),
+                Mat4.multiply(Mat4Transform.rotateAroundX(-EYE_TILT), 
+                Mat4Transform.scale(EYE_W, EYE_H, EYE_D))));
         SGTransformNode eyeRShape = new SGTransformNode("eyeRShape",
-            placeObject(new Mat4(1),
-                Mat4.multiply(Mat4Transform.rotateAroundY(EYE_TURN), Mat4Transform.rotateAroundX(-EYE_TILT)),
-                0f, 0f, 0f, EYE_W, EYE_H, EYE_D));
+            Mat4.multiply(Mat4Transform.rotateAroundY(EYE_TURN),
+                Mat4.multiply(Mat4Transform.rotateAroundX(-EYE_TILT), 
+                Mat4Transform.scale(EYE_W, EYE_H, EYE_D))));
 
         // ears
-        SGTransformNode earLHinge = new SGTransformNode("earLHinge", Mat4Transform.translate(-EAR_X, EAR_Y, 0f));
+        SGTransformNode earLHinge = new SGTransformNode(
+            "earLHinge", 
+            Mat4Transform.translate(-EAR_X, EAR_Y, 0f));
         earL = new SGTransformNode("earL", new Mat4(1));
-        SGTransformNode earLShape = new SGTransformNode("earLShape",
-            placeObject(new Mat4(1), 0f, EAR_H / 2f, 0f, EAR_W, EAR_H, EAR_D));
-
-        SGTransformNode earRHinge = new SGTransformNode("earRHinge", Mat4Transform.translate(EAR_X, EAR_Y, 0f));
+        SGTransformNode earLShape = new SGTransformNode(
+            "earLShape",
+            Mat4.multiply(
+                Mat4Transform.translate(0f, EAR_H / 2f, 0f), 
+                Mat4Transform.scale(EAR_W, EAR_H, EAR_D)));
+        SGTransformNode earRHinge = new SGTransformNode(
+            "earRHinge", 
+            Mat4Transform.translate(EAR_X, EAR_Y, 0f));
         earR = new SGTransformNode("earR", new Mat4(1));
-        SGTransformNode earRShape = new SGTransformNode("earRShape",
-            placeObject(new Mat4(1), 0f, EAR_H / 2f, 0f, EAR_W, EAR_H, EAR_D));
+        SGTransformNode earRShape = new SGTransformNode(
+            "earRShape",
+            Mat4.multiply(
+                Mat4Transform.translate(0f, EAR_H / 2f, 0f), 
+                Mat4Transform.scale(EAR_W, EAR_H, EAR_D)));
 
         // antenna
         SGTransformNode antennaBase = new SGTransformNode("antennaBase",
             Mat4Transform.translate(0f, HEAD_H / 2f * 0.95f, 0f));
-        SGTransformNode stalkShape = new SGTransformNode("stalkShape",
-            placeObject(new Mat4(1), 0f, STALK_H / 2f, 0f, STALK_W, STALK_H, STALK_W));
-        SGTransformNode sproutShape = new SGTransformNode("sproutShape",
-            placeObject(new Mat4(1), 0f, STALK_H, 0f, SPROUT_R * 2f, SPROUT_R * 1.4f, SPROUT_R * 2f));
+        SGTransformNode stalkShape = new SGTransformNode(
+            "stalkShape",
+            Mat4.multiply(
+                Mat4Transform.translate(0f, STALK_H / 2f, 0f), 
+                Mat4Transform.scale(STALK_W, STALK_H, STALK_W)));
+        SGTransformNode sproutShape = new SGTransformNode(
+            "sproutShape",
+            Mat4.multiply(
+                Mat4Transform.translate(0f, STALK_H, 0f), 
+                Mat4Transform.scale(SPROUT_R * 2f, SPROUT_R * 1.4f, SPROUT_R * 2f)));
 
         root.addChild(move);
             move.addChild(tailPlace);

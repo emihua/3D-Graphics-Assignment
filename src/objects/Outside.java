@@ -142,12 +142,17 @@ public final class Outside extends SceneObject{
         GL3 gl, String name, String texName,float x, float y, float z, 
         Mat4 rotation, float width, float height) {
         
-        Mat4 m = placeObject(
-            new Mat4(1), rotation, x, y, z, width * 1.01f, 1f, height * 1.01f
+        Mat4 m = Mat4.multiply(
+            Mat4Transform.translate(x, y, z),
+            Mat4.multiply(
+                rotation, 
+                Mat4Transform.scale(width * 1.01f, 1f, height * 1.01f)
+            )
         );
+
         planes.add(
             makePlane(
-                gl, name, m, shader, texName, MaterialConstants.outside.clone()
+                gl, name, m, shader, MaterialConstants.outside, texName
             )
         );
     }
