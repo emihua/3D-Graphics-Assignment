@@ -2,15 +2,16 @@ package objects;
 
 import com.jogamp.opengl.GL3;
 import java.util.ArrayList;
-
 import gmaths.Mat4;
 import gmaths.Mat4Transform;
 import input.Camera;
 import model.*;
 
 /**
- * 
- * These are the walls of the museum room, excluding the ceiling and back wall so user can see the scene. 
+ * Museum room walls made of scaled cubes. 
+ * - Cream walls in area 1
+ * - Stone textured wall in area 2
+ * - Dark brown walls in area 3
  * 
  * @author Emily Huang
  */
