@@ -106,6 +106,27 @@ public class MaterialConstants {
         32f
     );
 
+    public static final Material phonePlastic = new Material(
+        new Vec3(0.773f, 0.780f, 0.765f), 
+        new Vec3(0.773f, 0.780f, 0.765f), 
+        new Vec3(0.2f, 0.2f, 0.2f), 
+        32f
+    );
+    
+    public static final Material phoneStand = new Material(
+        new Vec3(0.2f, 0.2f, 0.3f), 
+        new Vec3(0.2f, 0.2f, 0.3f), 
+        new Vec3(0.2f, 0.2f, 0.2f), 
+        32f
+    );
+    
+    public static final Material phoneScreen = new Material(
+        new Vec3(1f, 1f, 1f), 
+        new Vec3(1f, 1f, 1f), 
+        new Vec3(0.4f, 0.4f, 0.4f), 
+        64f
+    );
+
     // robbie's blue glowing eyes (on)
     public static final Material robotEye = new Material(
         new Vec3(0.1f, 0.15f, 0.2f),

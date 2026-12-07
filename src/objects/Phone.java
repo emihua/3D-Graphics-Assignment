@@ -3,6 +3,7 @@ package objects;
 import model.*;
 import input.*;
 import gmaths.*;
+import java.util.ArrayList;
 import com.jogamp.opengl.*;
 import com.jogamp.opengl.util.texture.Texture;
 
@@ -13,11 +14,10 @@ import com.jogamp.opengl.util.texture.Texture;
  * @author Emily Huang
  */
 
-public final class Phone {
+public final class Phone extends SceneObject{
 
-    private Light light;
-    private Camera camera;
-    private Model backBody, topBody, leftBody, rightBody, bottomBody, stand, screen;
+    private Model screen;
+    private ArrayList<Model> parts = new ArrayList<>();
     
     private boolean showingMessage = false;
     private Material messageScreen, homeScreen;
@@ -52,59 +52,95 @@ public final class Phone {
     private static final Vec3 DOWN =    new Vec3( 0, -1,  0);
 
     public Phone(GL3 gl, Light light, Camera camera, TextureLibrary textures, Mat4 modelMatrix) {
-        
-        this.light = light;
-        this.camera = camera; 
-        Vec3 plastic = new Vec3(0.773f, 0.780f, 0.765f); // phone colour
-        Vec3 standCol = new Vec3(0.2f, 0.20f, 0.3f); // stand colour
+        super(light, camera, textures);
 
         float frameZ = BACK_DEPTH + (FRAME_DEPTH / 2); // z centre of frame pieces
         float gapY = (PHONE_HEIGHT / 2) - TOP - (SCREEN_HEIGHT / 2);  // y centre of screen 
 
-        Texture frontTex = textures.get("phone_front");
+        parts.add(makeCube(
+            gl, "phoneBack",
+            Mat4.multiply(modelMatrix, Mat4.multiply(
+                Mat4Transform.translate(0, 0, BACK_DEPTH / 2),
+                Mat4Transform.scale(PHONE_WIDTH, PHONE_HEIGHT, BACK_DEPTH)
+            )),
+            phoneShader(gl, BACK, NONE, 0f, 0f, 1f, 1f),
+            MaterialConstants.phonePlastic
+        )); 
+        parts.add(makeCube(
+            gl, "phoneTop",
+            Mat4.multiply(modelMatrix, Mat4.multiply(
+                Mat4Transform.translate(0, PHONE_HEIGHT / 2 - TOP / 2, frameZ),
+                Mat4Transform.scale(PHONE_WIDTH, TOP, FRAME_DEPTH)
+            )),
+            phoneShader(gl, FRONT, DOWN, 0.0f, 0.92f, 1.0f, 1.0f),
+            MaterialConstants.phonePlastic, "phone_front"
+        ));
+        parts.add(makeCube(
+            gl, "phoneBottom",
+            Mat4.multiply(modelMatrix, Mat4.multiply(
+                Mat4Transform.translate(0, -PHONE_HEIGHT / 2 + BOTTOM / 2, frameZ),
+                Mat4Transform.scale(PHONE_WIDTH, BOTTOM, FRAME_DEPTH)
+            )),
+            phoneShader(gl, FRONT, UP, 0.0f, 0.0f, 1.0f, 0.32f),
+            MaterialConstants.phonePlastic, "phone_front"
+        ));
+        parts.add(makeCube(
+            gl, "phoneLeft",
+            Mat4.multiply(modelMatrix, Mat4.multiply(
+                Mat4Transform.translate(-PHONE_WIDTH / 2 + SIDE / 2, gapY, frameZ),
+                Mat4Transform.scale(SIDE, SCREEN_HEIGHT, FRAME_DEPTH)
+            )),
+            phoneShader(gl, FRONT, RIGHT, 0.0f, 0.32f, 0.07f, 0.93f),
+            MaterialConstants.phonePlastic, "phone_front"
+        ));
+        parts.add(makeCube(
+            gl, "phoneRight",
+            Mat4.multiply(modelMatrix, Mat4.multiply(
+                Mat4Transform.translate(PHONE_WIDTH / 2 - SIDE / 2, gapY, frameZ),
+                Mat4Transform.scale(SIDE, SCREEN_HEIGHT, FRAME_DEPTH)
+            )),
+            phoneShader(gl, FRONT, LEFT, 0.93f, 0.32f, 0.985f, 0.93f),
+            MaterialConstants.phonePlastic, "phone_front"
+        ));
 
-        backBody = makePhone(gl, "phoneBack", plastic,
-            place(modelMatrix, 0, 0, BACK_DEPTH / 2, PHONE_WIDTH, PHONE_HEIGHT, BACK_DEPTH),
-            null, BACK, NONE
+        // stand
+        parts.add(makeCube(
+            gl, "phoneStand",
+            Mat4.multiply(modelMatrix, Mat4.multiply(
+                Mat4Transform.translate(0, (-PHONE_HEIGHT / 2) - (STAND_HEIGHT / 2), BACK_DEPTH / 2),
+                Mat4Transform.scale(STAND_WIDTH, STAND_HEIGHT, STAND_DEPTH))),
+            phoneShader(gl, NONE, NONE, 0f, 0f, 1f, 1f),
+            MaterialConstants.phoneStand
+        ));
+
+        Shader screenShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_screen.txt");
+        screen = makePlane(
+            gl, "phoneScreen",
+            Mat4.multiply(modelMatrix, Mat4.multiply(
+                Mat4Transform.translate(0, gapY, BACK_DEPTH + 0.05f),
+                Mat4.multiply(
+                    Mat4Transform.rotateAroundX(90),
+                    Mat4Transform.scale(SCREEN_WIDTH, 1f, SCREEN_HEIGHT))
+                )),
+            screenShader, MaterialConstants.phoneScreen, "screen"
         );
-        topBody = makePhone(gl, "phoneTop", plastic,
-            place(modelMatrix, 0, PHONE_HEIGHT / 2 - TOP / 2, frameZ, PHONE_WIDTH, TOP, FRAME_DEPTH),
-            frontTex, FRONT, DOWN, 0.0f, 0.92f, 1.0f, 1.0f
-        );
-        bottomBody = makePhone(gl, "phoneBottom", plastic,
-            place(modelMatrix, 0, -PHONE_HEIGHT / 2 + BOTTOM / 2, frameZ, PHONE_WIDTH, BOTTOM, FRAME_DEPTH),
-            frontTex, FRONT, UP, 0.0f, 0.0f, 1.0f, 0.32f
-        );
-        leftBody = makePhone(gl, "phoneLeft", plastic,
-            place(modelMatrix, -PHONE_WIDTH / 2 + SIDE / 2, gapY, frameZ, SIDE, SCREEN_HEIGHT, FRAME_DEPTH),
-            frontTex, FRONT, RIGHT, 0.0f, 0.32f, 0.07f, 0.93f
-        );
-        rightBody = makePhone(gl, "phoneRight", plastic,
-            place(modelMatrix, PHONE_WIDTH / 2 - SIDE / 2, gapY, frameZ, SIDE, SCREEN_HEIGHT, FRAME_DEPTH),
-            frontTex, FRONT, LEFT, 0.93f, 0.32f, 0.985f, 0.93f
-        );
-      
-        Mat4 screenMatrix = Mat4.multiply(modelMatrix,
-            Mat4.multiply(Mat4Transform.translate(0, gapY, BACK_DEPTH + 0.05f),
-            Mat4.multiply(Mat4Transform.rotateAroundX(90),
-                Mat4Transform.scale(SCREEN_WIDTH, 1f, SCREEN_HEIGHT))));
-        screen = makeScreen(gl, "phoneScreen", textures, screenMatrix);
-        
+        screen.getMaterial().setEmissionMap(textures.get("screen"));
+        parts.add(screen);
+
         homeScreen = screen.getMaterial();
-        messageScreen = new Material(new Vec3(1, 1, 1), new Vec3(1, 1, 1), new Vec3(0.4f, 0.4f, 0.4f), 64f);
+        messageScreen = MaterialConstants.phoneScreen.clone();
         messageScreen.setDiffuseMap(textures.get("temp"));
-        messageScreen.setEmissionMap(textures.get("temp")); 
-        
-        stand = makePhone(gl, "phoneStand", standCol,
-            place(modelMatrix, 0, (-PHONE_HEIGHT / 2) - (STAND_HEIGHT / 2), BACK_DEPTH / 2, STAND_WIDTH, STAND_HEIGHT, STAND_DEPTH),
-            null, NONE, NONE
-        );
+        messageScreen.setEmissionMap(textures.get("temp"));
     }
 
-    // Helper method to translate the phone
-    private Mat4 place(Mat4 parent, float tx, float ty, float tz, float sx, float sy, float sz) {
-        return Mat4.multiply(parent,
-            Mat4.multiply(Mat4Transform.translate(tx, ty, tz), Mat4Transform.scale(sx, sy, sz)));
+    private Shader phoneShader(GL3 gl, Vec3 texFace, Vec3 innerFace, float uMin, float vMin, float uMax, float vMax) {
+        Shader shader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_phone.txt");
+        shader.use(gl);
+        shader.setVec3(gl, "texFace", texFace);
+        shader.setVec3(gl, "innerFace", innerFace);
+        shader.setVec3(gl, "uvMin", new Vec3(uMin, vMin, 0));
+        shader.setVec3(gl, "uvMax", new Vec3(uMax, vMax, 0));
+        return shader;
     }
 
     public void setRobotNear(boolean near) {
@@ -114,58 +150,9 @@ public final class Phone {
         }
     }
 
-    private Model makePhone(
-        GL3 gl, String name, Vec3 colour, Mat4 m,
-        Texture texture, Vec3 texFace, Vec3 innerFace) {
-
-        return makePhone(gl, name, colour, m,
-            texture, texFace, innerFace,
-            0f, 0f, 1f, 1f
-        );
-    }
-
-    private Model makePhone( //overloaded previous method to accomodate diff textures
-        GL3 gl, String name, Vec3 colour, Mat4 m, Texture texture, Vec3 texFace, Vec3 innerFace,
-        float uMin, float vMin, float uMax, float vMax) {
-
-        Mesh mesh = new Mesh(gl, Cube.vertices, Cube.indices);
-        Shader shader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_phone.txt");
-        
-        shader.use(gl);
-        shader.setVec3(gl, "texFace", texFace);
-        shader.setVec3(gl, "innerFace", innerFace);
-        shader.setVec3(gl, "uvMin", new Vec3(uMin, vMin, 0));
-        shader.setVec3(gl, "uvMax", new Vec3(uMax, vMax, 0));
-
-        Material material = new Material(colour, colour, new Vec3(0.2f, 0.2f, 0.2f), 32f);
-
-        if (texture != null) {
-            material.setDiffuseMap(texture);
-        }
-
-        return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
-    }
-
-    private Model makeScreen(
-        GL3 gl, String name, TextureLibrary textures, Mat4 m) {
-
-        Mesh mesh = new Mesh(gl, Plane.vertices, Plane.indices);
-        Shader shader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_screen.txt");
-        Material material = new Material(new Vec3(1, 1, 1), new Vec3(1, 1, 1), new Vec3(0.4f, 0.4f, 0.4f), 64f);
-        
-        material.setDiffuseMap(textures.get("screen"));
-        material.setEmissionMap(textures.get("screen"));
-
-        return new Model(name, mesh, m, shader, material, new Renderer(), light, camera);
-    }
-
     public void render(GL3 gl) {
-        backBody.render(gl);
-        topBody.render(gl);
-        leftBody.render(gl);
-        rightBody.render(gl);
-        bottomBody.render(gl);
-        stand.render(gl);
-        screen.render(gl);
+        for (Model p : parts) {
+            p.render(gl);
+        }
     }
 }
