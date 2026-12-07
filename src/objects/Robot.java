@@ -377,7 +377,6 @@ public final class Robot extends SceneObject {
         // the straight line from the start to the phone
         float dx = B_STOP_X - START_X;
         float dz = B_STOP_Z - START_Z;
-        float distance = (float) Math.sqrt(dx * dx + dz * dz);
         float travelHeading = (float) Math.toDegrees(Math.atan2(dx, dz));
 
         // face phone
@@ -466,7 +465,6 @@ public final class Robot extends SceneObject {
         // the straight line from the phone to the window
         float dx = C_STOP_X - B_STOP_X;
         float dz = C_STOP_Z - B_STOP_Z;
-        float distance = (float) Math.sqrt(dx * dx + dz * dz);
         float travelHeading = (float) Math.toDegrees(Math.atan2(dx, dz));
 
         // turn away from the phone towards the window (0 - 0.4s)
@@ -558,7 +556,6 @@ public final class Robot extends SceneObject {
 
     // D: heads towards area 3
     private static final float D_STOP_X = 12.5f, D_STOP_Z = 0f;   // border between area 2 and 3
-    private static final float D_FACE_AREA3 = 90f;                // heading that faces area 3
     private static final float D_LEAN = 10f;
     private void animateD(double t, double time) {
 

@@ -4,7 +4,6 @@ import model.*;
 import input.*;
 import gmaths.*;
 import com.jogamp.opengl.*;
-import com.jogamp.opengl.util.texture.Texture;
 
 /**
  * Area Three

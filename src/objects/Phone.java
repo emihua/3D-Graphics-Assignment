@@ -5,7 +5,6 @@ import input.*;
 import gmaths.*;
 import java.util.ArrayList;
 import com.jogamp.opengl.*;
-import com.jogamp.opengl.util.texture.Texture;
 
 /**
  * Represents a phone on a stand in the scene comprised of 6 cubes and one plane:
