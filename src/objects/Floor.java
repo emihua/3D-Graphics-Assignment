@@ -37,11 +37,11 @@ public final class Floor extends SceneObject {
             woodShader, MaterialConstants.woodFloor,"wood", "wood_specular"
         );
         
-        // Second area: grassy stone
+        // Second area: grass
         floors[1] = makeCube(
             gl, "floorRoom2", 
             sectionMatrix(modelMatrix, 1), 
-            plainShader, MaterialConstants.grassFloor, "stone"
+            plainShader, MaterialConstants.grassFloor, "grass"
         );
         
         // Third room: marble tile flooring with specular map

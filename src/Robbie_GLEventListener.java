@@ -163,7 +163,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         textures.add(gl, "wood_specular", "assets/textures/wood_specular.png");
 
         // area 2: grass floor, window frame, pillars, vines, grass planes
-        textures.add(gl, "stone", "assets/textures/stone.png");
+        textures.add(gl, "grass", "assets/textures/grass.png");
         textures.add(gl, "window", "assets/textures/window.png");
         textures.add(gl, "vine1", "assets/textures/vine1.png");
         textures.add(gl, "vine2", "assets/textures/vine2.png");
