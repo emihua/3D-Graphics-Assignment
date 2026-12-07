@@ -45,11 +45,12 @@ public final class AreaTwo extends SceneObject {
             ),
             shader, MaterialConstants.plainDull, "vine1"
         ));
+        Mat4 faceSidewaysFlipped = Mat4.multiply(Mat4Transform.rotateAroundY(-90), Mat4Transform.rotateAroundX(90));
         parts.add(makePlane(
             gl, "vineRight",
             Mat4.multiply( // vines on right side of area 2
                 Mat4Transform.translate(BOUNDARY_X, WALL_HEIGHT / 2f, 0f),
-                Mat4.multiply(faceSideways, Mat4Transform.scale(31.45f, 1f, WALL_HEIGHT))
+                Mat4.multiply(faceSidewaysFlipped, Mat4Transform.scale(-31.45f, 1f, WALL_HEIGHT))
             ),
             shader, MaterialConstants.plainDull, "vine1"
         ));
