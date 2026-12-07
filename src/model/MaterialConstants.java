@@ -1,7 +1,6 @@
 package model;
 
 import gmaths.*;
-import com.jogamp.opengl.util.texture.*;
 
 /**
  * Contains materials used in the scene. 
@@ -78,15 +77,15 @@ public class MaterialConstants {
     public static final Material woodFloor = new Material(
         new Vec3(1f, 1f, 1f), 
         new Vec3(1f, 1f, 1f), 
-        new Vec3(0.6f, 0.6f, 0.6f), 
-        32f
+        new Vec3(0.5f, 0.45f, 0.38f), 
+    24f
     );
 
     // Marble floor
     public static final Material marbleFloor = new Material(
         new Vec3(1f, 1f, 1f), 
         new Vec3(1f, 1f, 1f), 
-        new Vec3(0.9f, 0.9f, 0.9f), 
+        new Vec3(0.5f, 0.45f, 0.38f), 
         16f
     );
 

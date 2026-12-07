@@ -34,7 +34,7 @@ public final class AreaTwo extends SceneObject {
 
     public AreaTwo(GL3 gl, Light light, Camera camera, TextureLibrary textures) {
         super(light, camera, textures); 
-        Shader shader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_window.txt");
+        Shader shader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_plane.txt");
 
         Mat4 faceSideways = Mat4.multiply(Mat4Transform.rotateAroundY(90), Mat4Transform.rotateAroundX(90));
         parts.add(makePlane( // vines on left side of area 2
@@ -53,6 +53,17 @@ public final class AreaTwo extends SceneObject {
                 Mat4.multiply(faceSidewaysFlipped, Mat4Transform.scale(-31.45f, 1f, WALL_HEIGHT))
             ),
             shader, MaterialConstants.plainDull, "vine1"
+        ));
+        parts.add(makePlane(
+            gl, "vineWindow",
+             Mat4.multiply(
+                Mat4Transform.translate(0f, WALL_HEIGHT / 2f, BACK_FACE_Z + PILLAR_DEPTH + 0.05f),
+                Mat4.multiply(
+                    Mat4Transform.rotateAroundX(90), 
+                    Mat4Transform.scale(2f * BOUNDARY_X, 1f, WALL_HEIGHT)
+                )
+            ),
+            shader, MaterialConstants.plainDull, "vine2"
         ));
         
         // pillars next to the window
@@ -89,6 +100,28 @@ public final class AreaTwo extends SceneObject {
                 Mat4.multiply(Mat4Transform.rotateAroundX(90), Mat4Transform.scale(WINDOW_WIDTH, 1f, WINDOW_HEIGHT))),
             shader, MaterialConstants.plainDull, "window"
         ));
+
+        // grass scattered across floor 
+        String[] grassTex = {"grass1", "grass2", "grass3"};
+        Shader grassShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_grass.txt");
+
+        for (int i = 0; i < 40; i++) {
+            float x = (float) (Math.random() * 20 - 10);
+            float z = (float) (Math.random() * 24 - 12);
+            float w = 5f + (float) (Math.random() * 3);    // width 3 - 6
+            float h = 6f + (float) (Math.random() * 4);    // height 5 - 9
+            float turn = (float) (Math.random() * 180);
+            String tex = grassTex[(int) (Math.random() * 3)];
+
+            for (int k = 0; k < 2; k++) {
+                parts.add(makePlane(gl, "grass",
+                    Mat4.multiply(
+                        Mat4Transform.translate(x, h / 2f, z),
+                        Mat4.multiply(Mat4Transform.rotateAroundY(turn + 90 * k),
+                            Mat4.multiply(Mat4Transform.rotateAroundX(90), Mat4Transform.scale(w, 1f, h)))),
+                    grassShader, MaterialConstants.plainDull, tex));
+            }
+        }
     }
 
     public void render(GL3 gl) {

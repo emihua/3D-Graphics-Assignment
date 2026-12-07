@@ -65,7 +65,7 @@ public final class Robot extends SceneObject {
     public Robot(GL3 gl, Light light, Camera camera, TextureLibrary textures) {
         super(light, camera, textures);
 
-        Shader texShader   = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_window.txt");
+        Shader texShader   = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_plane.txt");
         Shader plainShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_robot.txt");
 
         Model body = makeSphere(gl, "robotBody", new Mat4(1), texShader, MaterialConstants.robotMetal, "temp1");

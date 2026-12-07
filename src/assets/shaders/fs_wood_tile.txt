@@ -8,6 +8,7 @@ out vec4 fragColor;
 
 uniform vec3 viewPos;
 uniform sampler2D diffuse_texture;
+uniform sampler2D specular_texture;
 
 struct Light {
     vec3 position;
@@ -51,6 +52,7 @@ void main() {
     }
 
     vec3 tex = textureGrad(diffuse_texture, f, dx, dy).rgb;
+    vec3 specMap = textureGrad(specular_texture, f, dx, dy).rgb;
 
     // tile variations
     float r1 = hash(tile);
@@ -69,7 +71,7 @@ void main() {
 
     vec3 ambient = light.ambient * material.ambient * tex;
     vec3 diffuse = light.diffuse * max(dot(norm, lightDir), 0.0) * material.diffuse * tex;
-    vec3 specular = light.specular * pow(max(dot(viewDir, reflectDir), 0.0), material.shininess) * material.specular;
+    vec3 specular = light.specular * pow(max(dot(viewDir, reflectDir), 0.0), material.shininess) * material.specular * specMap;
 
     fragColor = vec4(ambient + diffuse + specular, 1.0);
 }

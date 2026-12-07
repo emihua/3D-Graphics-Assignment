@@ -26,15 +26,15 @@ public final class Floor extends SceneObject {
     public Floor(GL3 gl, Light light, Camera camera, TextureLibrary textures, Mat4 modelMatrix) {
         super(light, camera, textures);
 
-        Shader woodShader   = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_floor_01.txt");
+        Shader woodShader   = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_wood_tile.txt");
         Shader plainShader  = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_standard_d.txt");
-        Shader marbleShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_floor_03.txt");
+        Shader marbleShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_marble_tile.txt");
 
         // First area: wooden lattice flooring
         floors[0] = makeCube(
             gl, "floorRoom1", 
             sectionMatrix(modelMatrix, 0), 
-            woodShader, MaterialConstants.woodFloor,"wood"
+            woodShader, MaterialConstants.woodFloor,"wood", "wood_specular"
         );
         
         // Second area: grassy stone

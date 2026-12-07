@@ -115,6 +115,9 @@ public class Robbie_GLEventListener implements GLEventListener {
         light.setMaterial(
             MyKeyboardInput.worldOn ? MaterialConstants.dullWhiteLightSource : MaterialConstants.worldLightOff
         );
+        if (MyKeyboardInput.worldOn) {
+            light.render(gl);
+        }
 
         // Proximity check for phone: 
         float toPhoneX = robbie.getX() - (-25f);
@@ -157,14 +160,19 @@ public class Robbie_GLEventListener implements GLEventListener {
         textures.add(gl, "screen", "assets/textures/screen1.png");
         textures.add(gl, "phone_front", "assets/textures/phone.png");
         textures.add(gl, "wood", "assets/textures/wood.png");
+        textures.add(gl, "wood_specular", "assets/textures/wood_specular.png");
 
         // area 2: grass floor, window frame, pillars, vines, grass planes
         textures.add(gl, "stone", "assets/textures/stone.png");
         textures.add(gl, "window", "assets/textures/window.png");
         textures.add(gl, "vine1", "assets/textures/vine1.png");
+        textures.add(gl, "vine2", "assets/textures/vine2.png");
         textures.add(gl, "pillar1", "assets/textures/pillar1.png");
         textures.add(gl, "pillar2", "assets/textures/pillar2.png");
         textures.add(gl, "wall1", "assets/textures/wall1.png");
+        textures.add(gl, "grass1", "assets/textures/grass1.png");
+        textures.add(gl, "grass2", "assets/textures/grass2.png");
+        textures.add(gl, "grass3", "assets/textures/grass3.png");
     
         // area 3: tile flooring, statue faces
         textures.add(gl, "tile", "assets/textures/tile.png");

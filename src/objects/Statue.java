@@ -54,7 +54,7 @@ public class Statue extends SceneObject{
         this.position = position;
 
         bulbShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_bulb.txt");
-        Shader texShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_window.txt");
+        Shader texShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_plane.txt");
         Shader plainShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_cube_01.txt");
 
         // Body with two faces: default and a different face when the robot is near
