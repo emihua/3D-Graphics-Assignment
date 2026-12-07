@@ -4,7 +4,7 @@ import model.*;
 import input.*;
 import gmaths.*;
 import com.jogamp.opengl.*;
-import com.jogamp.opengl.util.texture.Texture;
+import java.util.ArrayList;
 
 /**
  * 
@@ -19,103 +19,78 @@ import com.jogamp.opengl.util.texture.Texture;
  */
 
 public final class AreaTwo extends SceneObject {
-    private Model vine1, vine2, vine3, windowFrame, pillar1, pillar2, grass; 
+    private ArrayList<Model> parts = new ArrayList<>();
 
-    private static final float ROOM_DEPTH  = 30f;
-    private static final float WALL_HEIGHT = 25f;
-    private static final float AREA_WIDTH = 25f;
-    private static final float WINDOW_BOTTOM = 3f;
-    private static final float WINDOW_HEIGHT = 20f;
-    private static final float WINDOW_WIDTH   = 18f;
-    
-    private static final float BOUNDARY_X  = AREA_WIDTH / 2f;    // 3
-
-    private static final float THICKNESS = 0.3f;
-    private static final float BACK_FACE_Z    = -ROOM_DEPTH / 2f + THICKNESS / 2f; 
-
-    // vine curtains separating the area
-    private static final float VINE_HEIGHT = WALL_HEIGHT;
-    private static final float VINE_DEPTH  = ROOM_DEPTH;
-
-    // pillars next to window
-    private static final float PILLAR_HEIGHT = WALL_HEIGHT;
-    private static final float PILLAR_DEPTH = 3f; 
+    private static final float ROOM_DEPTH       = 30f;
+    private static final float WALL_HEIGHT      = 25f;
+    private static final float AREA_WIDTH       = 25f;
+    private static final float WINDOW_BOTTOM    = 3f;
+    private static final float WINDOW_HEIGHT    = 20f;
+    private static final float WINDOW_WIDTH     = 18f;
+    private static final float BOUNDARY_X       = AREA_WIDTH / 2f;
+    private static final float THICKNESS        = 0.3f;
+    private static final float BACK_FACE_Z      = -ROOM_DEPTH / 2f + THICKNESS / 2f; 
+    private static final float PILLAR_DEPTH     = 3f; 
 
     public AreaTwo(GL3 gl, Light light, Camera camera, TextureLibrary textures) {
         super(light, camera, textures); 
+        Shader shader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_window.txt");
 
-        // vine curtains
-        Shader vShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_window.txt");
-        Material vMat = new Material(new Vec3(1,1,1), new Vec3(1,1,1), new Vec3(0.1f,0.1f,0.1f), 16f);
-        vMat.setDiffuseMap(textures.get("vine1"));
         Mat4 faceSideways = Mat4.multiply(Mat4Transform.rotateAroundY(90), Mat4Transform.rotateAroundX(90));
-        vine1 = makePlane(
+        parts.add(makePlane( // vines on left side of area 2
             gl, "vineLeft",
             Mat4.multiply(
-                Mat4Transform.translate(-BOUNDARY_X, VINE_HEIGHT / 2f, 0f),
-                Mat4.multiply(faceSideways, Mat4Transform.scale(VINE_DEPTH, 1f, VINE_HEIGHT))
+                Mat4Transform.translate(-BOUNDARY_X, WALL_HEIGHT / 2f, 0f),
+                Mat4.multiply(faceSideways, Mat4Transform.scale(31.45f, 1f, WALL_HEIGHT))
             ),
-            vShader, vMat
-        );
-        vine2 = makePlane(
+            shader, MaterialConstants.plainDull, "vine1"
+        ));
+        parts.add(makePlane(
             gl, "vineRight",
-            Mat4.multiply(
-                Mat4Transform.translate(BOUNDARY_X, VINE_HEIGHT / 2f, 0f),
-                Mat4.multiply(faceSideways, Mat4Transform.scale(VINE_DEPTH, 1f, VINE_HEIGHT))
+            Mat4.multiply( // vines on right side of area 2
+                Mat4Transform.translate(BOUNDARY_X, WALL_HEIGHT / 2f, 0f),
+                Mat4.multiply(faceSideways, Mat4Transform.scale(31.45f, 1f, WALL_HEIGHT))
             ),
-            vShader, vMat
-        );
+            shader, MaterialConstants.plainDull, "vine1"
+        ));
         
-
         // pillars next to the window
-        float winEdge = WINDOW_WIDTH / 2f;            
-        float dx = BOUNDARY_X - winEdge;                    
+        float winEdge = WINDOW_WIDTH / 2f;
+        float dx = BOUNDARY_X - winEdge;             
         float panelWidth = (float) Math.sqrt(dx * dx + PILLAR_DEPTH * PILLAR_DEPTH);
-        float angle = (float) Math.toDegrees(Math.atan2(PILLAR_DEPTH, dx)); 
-        float centreX = (BOUNDARY_X + winEdge) / 2f;          // 10: halfway between the two edges
-        float centreY = PILLAR_HEIGHT / 2f;
+        float angle = (float) Math.toDegrees(Math.atan2(PILLAR_DEPTH, dx));
+        float centreX = (BOUNDARY_X + winEdge) / 2f;
+        float centreY = WALL_HEIGHT / 2f;
         float centreZ = BACK_FACE_Z + PILLAR_DEPTH / 2f;
-        Material p1Mat = new Material(new Vec3(1,1,1), new Vec3(1,1,1), new Vec3(0.1f,0.1f,0.1f), 16f);
-        p1Mat.setDiffuseMap(textures.get("pillar1"));
-        Material p2Mat = new Material(new Vec3(1,1,1), new Vec3(1,1,1), new Vec3(0.1f,0.1f,0.1f), 16f);
-        p2Mat.setDiffuseMap(textures.get("pillar2"));
+    
         Mat4 leftRot  = Mat4.multiply(Mat4Transform.rotateAroundY( angle), Mat4Transform.rotateAroundX(90));
         Mat4 rightRot = Mat4.multiply(Mat4Transform.rotateAroundY(-angle), Mat4Transform.rotateAroundX(90));
         
-        pillar1 = makePlane(
+        parts.add(makePlane( // pillar on left side of window
             gl, "pillarLeft",
             Mat4.multiply(
                 Mat4Transform.translate(-centreX, centreY, centreZ),
-                Mat4.multiply(leftRot, Mat4Transform.scale(panelWidth, 1f, PILLAR_HEIGHT))),
-            vShader, p1Mat
-        );
-        pillar2 = makePlane(
+                Mat4.multiply(leftRot, Mat4Transform.scale(panelWidth, 1f, WALL_HEIGHT))),
+            shader, MaterialConstants.plainDull, "pillar1"
+        ));
+        parts.add(makePlane( // pillar on right side of window
             gl, "pillarRight",
             Mat4.multiply(
                 Mat4Transform.translate(centreX, centreY, centreZ),
-                Mat4.multiply(rightRot, Mat4Transform.scale(panelWidth, 1f, PILLAR_HEIGHT))),
-            vShader, p2Mat
-        );
+                Mat4.multiply(rightRot, Mat4Transform.scale(panelWidth, 1f, WALL_HEIGHT))),
+            shader, MaterialConstants.plainDull, "pillar2"
+        ));
         
-
-        // Window frame
-        Material frameMat = new Material(new Vec3(1,1,1), new Vec3(1,1,1), new Vec3(0.1f,0.1f,0.1f), 16f);
-        frameMat.setDiffuseMap(textures.get("window"));
-        windowFrame = makePlane(
+        parts.add(makePlane( // window frame
             gl, "windowFrame",
             Mat4.multiply(
                 Mat4Transform.translate(0f, WINDOW_BOTTOM + WINDOW_HEIGHT / 2f, BACK_FACE_Z),
                 Mat4.multiply(Mat4Transform.rotateAroundX(90), Mat4Transform.scale(WINDOW_WIDTH, 1f, WINDOW_HEIGHT))),
-            vShader, frameMat
-        );
+            shader, MaterialConstants.plainDull, "window"
+        ));
     }
 
     public void render(GL3 gl) {
-        vine1.render(gl);
-        vine2.render(gl);
-        pillar1.render(gl);
-        pillar2.render(gl);
-        windowFrame.render(gl);
+        for (Model p : parts) p.render(gl);
     }
-
 }
