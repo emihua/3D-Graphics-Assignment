@@ -185,9 +185,10 @@ public class Robbie_GLEventListener implements GLEventListener {
         textures.add(gl, "statue", "assets/textures/statue.png");
         textures.add(gl, "front_grass", "assets/textures/frontgrass.png");
         textures.add(gl, "back_grass", "assets/textures/backgrass.png");
+        textures.add(gl, "back_grass1", "assets/textures/backgrass1.png");
         textures.add(gl, "butterfly", "assets/textures/butterfly.png");
         textures.add(gl, "back_tree1", "assets/textures/backtree1.png");
-        textures.add(gl, "back_tree2", "assets/textures/backtree2.png");
+        textures.add(gl, "back_tree2", "assets/textures/backtree21.png");
         textures.add(gl, "bushes", "assets/textures/bushes.png");
         textures.add(gl, "out_vines", "assets/textures/outsidevines.png");
 
