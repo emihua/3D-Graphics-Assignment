@@ -6,11 +6,9 @@ package objects;
  * Source: vertex and index data taken directly from the lab materials provided by Dr Steve Maddock. 
  * This data is not my own work.
  * 
- * Modifications by Emily (05/11/2025):
+ * Modifications:
  * - Added comments for clarity of the vertex and index data for better visualisaiton. 
  * - No changes made to the actual vertex and index data.
- * @author Emily (comments only)
- * @version 1.0
  */
 
 public final class Cube {

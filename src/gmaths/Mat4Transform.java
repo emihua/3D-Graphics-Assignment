@@ -1,6 +1,7 @@
 package gmaths;
 
 /**
+ * TAKEN FROM TUTORIAL MATERIALS, this code is not my own
  * A static class for a set of methods to create transformation matrices.
  * The matrix is represented in row-column form.
  * Matrices are formed so as to be used in premultiplication of vectors, i.e. matrix <strong>x</strong> vector.

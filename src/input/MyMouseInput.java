@@ -3,50 +3,45 @@ package input;
 import java.awt.*;
 import java.awt.event.*;
 
-public class MyMouseInput extends MouseMotionAdapter{
-    private Camera camera;
-    private Point lastPoint = null;
+/**
+ * TAKEN FROM TUTORIAL MATERIALS, this code is not my own.
+ * MyMouseInput
+ */
 
-     // Leftover accumulation from mouse movement, so camera more smooth
-    private float accX = 0f;
-    private float accY = 0f;
-
-    public MyMouseInput(Camera camera) {
-        this.camera = camera;
-    }
-
-    /**  
-     * mouse is used to control the camera's positioning
-     * @param e the mouse event
-     */
-
+public class MyMouseInput extends MouseMotionAdapter {
+  private Point lastpoint;
+  private Camera camera;
+  
+  public MyMouseInput(Camera camera) {
+    this.camera = camera;
+  }
+  
+    /**
+   * mouse is used to control camera position
+   *
+   * @param e  instance of MouseEvent
+   */    
     public void mouseDragged(MouseEvent e) {
         Point ms = e.getPoint();
-        if (lastPoint != null) {
-            accX += (ms.x - lastPoint.x);
-            accY += (ms.y - lastPoint.y);
-
-            float degPerPixel = camera.getMouseSensitivity();
-            float radPerPixel = (float)Math.toRadians(degPerPixel);
-
-            float dYaw   = accX * radPerPixel;
-            float dPitch = accY * radPerPixel;
-            
-            // reset accumulated movement
-            accX = 0f;
-            accY = 0f;
-
-            camera.updateYawPitch(dYaw, -dPitch);
-
+        float sensitivity = 0.001f;
+        float dx=(float) (ms.x-lastpoint.x)*sensitivity;
+        float dy=(float) (ms.y-lastpoint.y)*sensitivity;
+        //System.out.println("dy,dy: "+dx+","+dy);
+        // need to include shift key here as used as a modifier with key presses as well
+        int mask = MouseEvent.BUTTON1_DOWN_MASK & MouseEvent.SHIFT_DOWN_MASK;
+        if (e.getModifiersEx()==MouseEvent.BUTTON1_DOWN_MASK
+            || (e.getModifiersEx() & mask) == mask) {
+        camera.updateYawPitch(dx, -dy);
         }
-        lastPoint = ms;
+        lastpoint = ms;
     }
 
-    /**  
-     * mouse is used to control the camera's positioning
-     * @param e the mouse event
-     */
+    /**
+     * mouse is used to control camera position
+     *
+     * @param e  instance of MouseEvent
+     */  
     public void mouseMoved(MouseEvent e) {   
-        lastPoint = e.getPoint(); 
+        lastpoint = e.getPoint(); 
     }
 }

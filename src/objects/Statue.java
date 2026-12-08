@@ -10,6 +10,7 @@ import com.jogamp.opengl.*;
  * Statue for area 3:
  * 
  * Made up of an oval body, a cartoon face and a spotlight on its head
+ * @author Emily Huang
  */
 
 public class Statue extends SceneObject{

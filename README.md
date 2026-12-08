@@ -1,33 +1,46 @@
 # 3D-Graphics-Assignment
-Using modern OpenGL to render a scene. 
-
+Using modern OpenGL to render a museum scene. A 3rd year programming assingment.
+---
 
 ## How to run
-From terminal:  
+From a terminal (assuming JOGL environment already set up):
   cd src  
-  jc Robbie.java  
-  j Robbie  
+  javacc Robbie.java  
+  java Robbie  
+
+The main class is `Robbie`
+---
 
 ## User Interface
 
+Every robot and lighting control is available both as a button in the panel at the bottom of the window and as a keyboard key.
+
 ### Movement
-To move around use the keys 'W' for forward, 'A' for left, 'D' for right, 'S' for backwards.
-To move up use 'Q' key, to move down use 'E' key. 
+| Key   | Action                |
+|-------|-----------------------|
+| W / S | Move forward / back   |
+| A / D | Move left / right     |
+| Q / E | Move up / down        |
+| Mouse | Look around           |
 
-### Spotlight toggle
-To turn on/off the spotlight press the 'L' key.
-To dim the spotlight, press the 'K' key while the spotligt is turned on.
-
-### World light toggle
-To turn on/off the world light press the 'M' key (not implemented yet)
+### Lighting
+| Key | Action                  |
+|-----|-------------------------|
+| G   | World light on / off    |
+| L   | Spotlight on / off      |
+| K   | Dim the spotlight       |
 
 ### Robot controls
-To start the robot press the 'O' key.
-To pause the robot press the 'P' key.
-To reset the robot press the 'R' key.
+| Key | Action                  |
+|-----|-------------------------|
+| O   | Start the animation     |
+| P   | Pause / resume          |
+| R   | Reset                   |
 
 
 ## Textures
 All textures used in this project have been digitally drawn by myself using Procreate.
 
+## Code
+Code supplied by tutorial materials has been clearly labelled. 
 

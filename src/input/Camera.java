@@ -2,6 +2,15 @@ package input;
 
 import gmaths.*;
 
+/**
+ * TAKEN FROM TUTORIAL MATERIALS, this code is not my own
+ * Camera 
+ * 
+ * Additions have been marked
+ * - increased keyboard speed (0.2 -> 0.8)
+ * - decreased mouse speed (1.0 -> 0.3)
+ */
+
 public class Camera {
   
     public enum CameraType {X, Z};
@@ -14,9 +23,9 @@ public class Camera {
 
     public final float YAW = -90f;
     public final float PITCH = 0f;
-    public final float KEYBOARD_SPEED = 0.8f;
+    public final float KEYBOARD_SPEED = 0.8f; // increased due to being too slow
     public final float FAST_KEYBOARD_SPEED = 1f;
-    public final float MOUSE_SPEED = 0.3f;
+    public final float MOUSE_SPEED = 0.3f; // decreased due to 1.0 being unusably fast
   
     private Vec3 position;
     private Vec3 target;

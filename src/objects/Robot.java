@@ -23,14 +23,14 @@ import com.jogamp.opengl.*;
  */
 public final class Robot extends SceneObject {
 
-    // robot parts
+    // Robot parts:
     private static final float TAIL_R   = 0.33f; 
     private static final float NECK_Y   = 1.35f;
     private static final float EYE_X    = 0.65f;
     private static final float EYE_Y    = 0.05f;
     private static final float EYE_Z    = 1.21f; 
 
-    // route from A to F
+    // Route from A to F:
     private static final float START_X          = -33f;
     private static final float START_Z          = 8f;
     private static final float START_HEADING    = 90f;
@@ -48,21 +48,21 @@ public final class Robot extends SceneObject {
     private static final float STATUE_Z         = -7.8f;
     private static final float FACE_BACK        = 180f;
 
-    // breathe and sleep animation 
+    // Breathe and sleep animation 
     private static final float BREATH_SPEED     = 1.6f;
     private static final float BREATH_WIDEN     = 0.04f;
     private static final float BREATH_RISE      = 0.025f;
     private static final float SLEEP_HEAD_SIDE  = 20f;
     private static final float SLEEP_HEAD_FWD   = 8f;
 
-    // scene graph
+    // Scene graph
     private SGNode root;
     private SGTransformNode move, tailSpin, lean, breathe, neck, headTilt;
     private SGTransformNode[] eyes = new SGTransformNode[2];   // [0] = left, [1] = right
     private SGTransformNode[] ears = new SGTransformNode[2];
     private Model eye, sprout;
 
-    // poses
+    // Poses
     private float posX          = START_X;
     private float posZ          = START_Z;
     private float heading       = START_HEADING; 
@@ -81,7 +81,7 @@ public final class Robot extends SceneObject {
     private float lastX         = START_X;
     private float lastZ         = START_Z; 
 
-    // animation states
+    // Animation states
     private boolean awake       = false;
     private int stage           = 0;
     private double stageStart   = 0;
@@ -189,7 +189,7 @@ public final class Robot extends SceneObject {
                                             stalkShape.addChild(new SGModelNode("stalk", stalk));
                                         antennaBase.addChild(sproutShape);
                                             sproutShape.addChild(new SGModelNode("sprout", sprout));
-        // eyes and ears
+        // Eyes and ears
         for (int i = 0; i < 2; i++) {
             float side = (i == 0) ? -1f : 1f;
 
@@ -371,7 +371,7 @@ public final class Robot extends SceneObject {
             eye.setMaterial(MaterialConstants.robotEyeDim); 
         } else { eye.setMaterial(MaterialConstants.robotEye); }
 
-        // antenna turns on
+        // sprouts turns on
         boolean antennaLit = t > 3.1 || (t > 2.3 && t < 2.45) || (t > 2.65 && t < 2.8);
         sprout.setMaterial(antennaLit ? MaterialConstants.antennaOn : MaterialConstants.antennaOff);
 
@@ -528,7 +528,7 @@ public final class Robot extends SceneObject {
                 leanSide += 4f * (float) Math.sin((t - 4.8) * 14.0);
             }
 
-            if (t > 9.2) { // sign after 
+            if (t > 9.2) { // sigh after 
                 float s = Math.min(1f, (float) ((t - 9.2) / 0.6));
                 float sigh = (float) Math.sin(Math.PI * s);
                 breathY *= 1f - 0.08f * sigh;

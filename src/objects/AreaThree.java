@@ -8,8 +8,9 @@ import com.jogamp.opengl.*;
 /**
  * Area Three
  * 
- * This area contains a statue and a moving spotlight. 
- * The flooring is made up of a repeating marble lattice pattern. 
+ * This area contains a statue and a moving spotlight.
+ * The statue reacts to scare the robot when it is near, 
+ * then returns to default position.
  * 
  * @author Emily Huang 
  */

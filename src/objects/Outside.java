@@ -8,7 +8,6 @@ import java.util.ArrayList;
 
 import com.jogamp.opengl.*;
 /**
- * 
  * Outside scene from the window.
  * 
  * @author Emily Huang

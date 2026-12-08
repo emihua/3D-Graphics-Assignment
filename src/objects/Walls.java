@@ -12,6 +12,7 @@ import model.*;
  * - Cream walls in area 1
  * - Stone textured wall in area 2
  * - Dark brown walls in area 3
+ * - Ceiling panels with 2x ambient
  * 
  * @author Emily Huang
  */

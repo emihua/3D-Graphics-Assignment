@@ -2,9 +2,7 @@ package objects;
 
 /**
  * Flat 1x1 plane made of 2 triangles centred on the origin. 
- * 
  * @author Emily Huang
- * @version 1.0 (06/11/2026)
  */
 
 public final class Plane {

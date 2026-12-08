@@ -9,7 +9,7 @@ import input.*;
 
 /**
  * 
- * An abstract class for creating models.
+ * An abstract class for creating models to make it easier and take less lines.
  * 
  * @author Emily Huang 
  */

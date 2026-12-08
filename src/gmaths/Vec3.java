@@ -1,6 +1,7 @@
 package gmaths;
 
 /**
+ * TAKEN FROM TUTORIAL MATERIALS, this code is not my own 
  * A class for a 3D vector.
  * This includes three components: x, y, and z.
  *

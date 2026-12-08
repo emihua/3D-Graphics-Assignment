@@ -1,8 +1,8 @@
 package gmaths;
 
 /**
+ * TAKEN FROM TUTORIAL MATERIALS, this code is not my own 
  * A class for a 4x4 matrix.
- *
  * @author    Dr Steve Maddock
  * @version   1.0 (01/10/2017)
  */

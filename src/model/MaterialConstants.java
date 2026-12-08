@@ -12,13 +12,14 @@ import gmaths.*;
 
 public class MaterialConstants {
     
+    // FROM TUTORIAL MATERIALS
     public static final Material dullWhiteLightSource = new Material(
         new Vec3(0.2f,0.2f,0.2f),
         new Vec3(0.5f,0.5f,0.5f),
         new Vec3(1.0f,1.0f,1.0f),
         20
     );
-
+    // FROM TUTORIAL MATERIALS
     public static final Material brightWhiteLightSource = new Material(
         new Vec3(1,1,1),
         new Vec3(1,1,1),
@@ -27,7 +28,7 @@ public class MaterialConstants {
         32
     );
 
-    // Additional materials:
+    // MY materials:
     public static final Material worldLightOff = new Material(
         new Vec3(0.08f, 0.08f, 0.1f),
         new Vec3(0f, 0f, 0f),

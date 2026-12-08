@@ -16,23 +16,23 @@ public class MyKeyboardInput extends KeyAdapter {
     }
 
     /**  
-     * The contents of this class are directly from the lab materials provided by Dr Steve Maddock. 
+     * TAKEN FROM TUTORIAL MATERIALS
      * This code is not my own work.
      * @param e the key event
      * 
-     * Additions to the code inlude: 
+     * Additions have been commented:
      * - ability to toggle the spotlight on and off with 'L' key
      * - ability to dim the spotlight with the 'K' key when spotlight is on
      * - ability to start robot animation with 'O' key
      * - ability to pause robot animation with 'P' key
      * - ability to reset robot animaiton with 'R' key
      * - ability to toggle world illumination with 'G' key
-     * 
      */
 
     public void keyPressed(KeyEvent e) {
         int keyCode = e.getKeyCode();
 
+        // Additional key events: 
         if (keyCode == KeyEvent.VK_L) {
             spotOn = !spotOn;
             return;
@@ -66,6 +66,7 @@ public class MyKeyboardInput extends KeyAdapter {
             }
             return;
         }
+        // End of additional key events
 
         if (e.getModifiersEx() == java.awt.event.InputEvent.SHIFT_DOWN_MASK) {
             switch (keyCode) {

@@ -10,6 +10,9 @@ import com.jogamp.opengl.util.texture.*;
  * The contents of this class are directly from the lab materials provided by Dr Steve Maddock. 
  * This code is not my own work.
  * Any additional code that I have added has been labelled. This was to help create a spotlight in area three.
+ * 
+ * Added:
+ * - spotlight
  */
 public class Renderer {
 

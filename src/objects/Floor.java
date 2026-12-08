@@ -8,7 +8,7 @@ import com.jogamp.opengl.*;
 /**
  * Flooring for the 3 areas. 
  * First area (left) has a wooden lattice flooring
- * Second area (middle) tbd*
+ * Second area (middle) grass
  * Third area (right) marble repeating tile flooring, with specular map for shiny
  * 
  * @author Emily Huang
