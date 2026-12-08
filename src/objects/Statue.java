@@ -9,7 +9,7 @@ import com.jogamp.opengl.*;
  * 
  * Statue for area 3:
  * 
- * Made up of an oval body, a cartoon face, a spotlight on its head
+ * Made up of an oval body, a cartoon face and a spotlight on its head
  */
 
 public class Statue extends SceneObject{
@@ -27,11 +27,10 @@ public class Statue extends SceneObject{
     private static final float BULB_W = 0.6f;
     private static final float BULB_H = 0.6f;
     private static final float BULB_D = 1.6f;
+    
     private boolean spotOn = true;
 
-    // Statue and spotlight animation: 
-    private static final float SQUASH_AMOUNT = 0.05f;
-    private static final float SQUASH_SPEED = 2f;
+    // Statue and spotlight animation:
     private static final float SWEEP_ANGLE = 60f;
     private static final float SWEEP_SPEED = 0.8f;
     private static final float BULB_TILT = 65f; 
@@ -61,41 +60,27 @@ public class Statue extends SceneObject{
         body = makeSphere(
             gl, "statueBody", 
             new Mat4(1), 
-            texShader, MaterialConstants.plainDull, "temp"
+            texShader, MaterialConstants.plainDull, "stone_face"
         );
         normalFace = body.getMaterial();
 
-        nearFace = new Material(new Vec3(1,1,1), new Vec3(1,1,1), new Vec3(0.2f,0.2f,0.2f), 32f);
-        nearFace.setDiffuseMap(textures.get("temp"));
+        nearFace = MaterialConstants.plainDull.clone();
+        nearFace.setDiffuseMap(textures.get("stone_face_change"));
 
         // Stalk and bulb:
         Vec3 stalkCol = new Vec3(0.1f, 0.1f, 0.1f);
         Material stalkMat = new Material(
             stalkCol, stalkCol, new Vec3(0.3f, 0.3f, 0.3f), 32f
         );
-        Model stalk = new Model(
-            "stalk", 
-            new Mesh(gl, Sphere.vertices, Sphere.indices),
-            new Mat4(1), 
-            plainShader, 
-            stalkMat, 
-            new Renderer(), 
-            light, 
-            camera
+        Model stalk = makeSphere(
+            gl, "stalk", new Mat4(), plainShader, stalkMat
         );
 
         Vec3 bulbCol = new Vec3(0.1f, 0.1f, 0.1f);
         Material bulbMat = new Material(
             bulbCol, bulbCol, new Vec3(1f, 1f, 1f), 32f);
-        Model bulb = new Model(
-            "bulb", 
-            new Mesh(gl, Sphere.vertices, Sphere.indices),
-            new Mat4(1), 
-            bulbShader, 
-            bulbMat, 
-            new Renderer(), 
-            light, 
-            camera
+        Model bulb = makeSphere(
+            gl, "bulb", new Mat4(1), bulbShader, bulbMat
         );
 
         // Nodes:
@@ -141,7 +126,6 @@ public class Statue extends SceneObject{
             )
         );
 
-        // hierarchy
         root.addChild(place);
             place.addChild(squash);
                 squash.addChild(bodyShape);
@@ -157,43 +141,53 @@ public class Statue extends SceneObject{
         root.update();
     }
 
+    private float scare = 0f;
     public void update(double time) {
         float t = (float) time;
+        if (robotNear) {
+            scare += 0.1f;
+        } else {
+            scare -= 0.02f;
+        }
+        if (scare > 1) scare = 1;
+        if (scare < 0) scare = 0;
 
-        // Squash and stretch: taller and thinner, then shorter and wider.
-        // x and z use 1/sqrt(sy) so the statue keeps roughly the same volume.
-        float sy  = 1f + SQUASH_AMOUNT * (float) Math.sin(t * SQUASH_SPEED);
-        float sxz = 1f / (float) Math.sqrt(sy);
-        squash.setTransform(Mat4Transform.scale(sxz, sy, sxz));
+        // squash down, lean towards the robot, and shake
+        float sy = 1f - 0.55f * scare;
+        float lean = 10f * scare;
+        float shake = 3f * scare * (float) Math.sin(t * 45);
 
-        // Keep the lamp on top of the body as it squashes
-        lampMount.setTransform(Mat4Transform.translate(0f, (BODY_H - CUTOFF) * sy - LAMP_SINK, 0f));
+        Mat4 pose = Mat4.multiply(Mat4Transform.rotateAroundX(lean), Mat4Transform.rotateAroundZ(shake));
+        squash.setTransform(Mat4.multiply(pose, Mat4Transform.scale(1f, sy, 1f)));
 
-        // Bulb: tilted down at the floor, sweeping side to side
+        float lampY = (BODY_H - CUTOFF) * sy - LAMP_SINK;
+        lampMount.setTransform(Mat4.multiply(pose, Mat4Transform.translate(0f, lampY, 0f)));
+
         float sweep = SWEEP_ANGLE * (float) Math.sin(t * SWEEP_SPEED);
         bulbDirection.setTransform(Mat4.multiply(
             Mat4Transform.rotateAroundY(sweep),
             Mat4Transform.rotateAroundX(BULB_TILT)));
 
-        // Update the spotlight position and direction to match the bulb
         if (spot != null) {
             if (MyKeyboardInput.spotOn) {
-                spot.setBrightness(0.6f);
-                if (MyKeyboardInput.dim) {
-                    spot.setBrightness(0.2f);
-                }
+                spot.setBrightness(MyKeyboardInput.dim ? 0.2f : 0.6f);
             } else {
                 spot.setBrightness(0f);
             }
-            float bulbY = (BODY_H - CUTOFF) * sy - LAMP_SINK + STALK_H;
-            spot.setPosition(new Vec3(position.x, position.y + bulbY, position.z));
 
-            Mat4 aim = Mat4.multiply(
+            // follow the bulb as the statue squashes and leans
+            float bulbY = lampY + STALK_H;
+            float bulbLean = (float) Math.toRadians(lean);
+            spot.setPosition(new Vec3(
+                position.x,
+                position.y + bulbY * (float) Math.cos(lean),
+                position.z + bulbY * (float) Math.sin(lean)));
+
+            Mat4 aim = Mat4.multiply(Mat4Transform.rotateAroundX(bulbLean), Mat4.multiply(
                 Mat4Transform.rotateAroundY(sweep),
-                Mat4Transform.rotateAroundX(BULB_TILT));
+                Mat4Transform.rotateAroundX(BULB_TILT)));
             spot.setDirection(Mat4.multiply(aim, new Vec3(0f, 0f, 1f)));
         }
-
         root.update();
     }
     

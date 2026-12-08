@@ -153,9 +153,7 @@ public class Robbie_GLEventListener implements GLEventListener {
 
     public void initialise(GL3 gl) {
         textures = new TextureLibrary();
-        // to be deleted later
-        textures.add(gl, "temp", "assets/textures/temp.jpg");
-        textures.add(gl, "temp1", "assets/textures/temp1.jpg");
+
         // area 1: phone screen, phone body, wood floor tile
         textures.add(gl, "phone", "assets/textures/phone.png");
         textures.add(gl, "phone_specular", "assets/textures/phone_specular.png");
@@ -179,6 +177,8 @@ public class Robbie_GLEventListener implements GLEventListener {
         // area 3: tile flooring, statue faces
         textures.add(gl, "tile", "assets/textures/tile.png");
         textures.add(gl, "tile_specular", "assets/textures/tile_specular.png");
+        textures.add(gl, "stone_face", "assets/textures/stone_face.png");
+        textures.add(gl, "stone_face_change", "assets/textures/stone_face_change.png");
 
         // outside: layers of trees, bushes, grass, vines, statue
         textures.add(gl, "out_wall", "assets/textures/outwall.png");
