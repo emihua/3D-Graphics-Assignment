@@ -9,8 +9,7 @@ import input.*;
 
 /**
  * 
- * An abstract class for objects in the scene. 
- * Provides helper methods to create cubes, planes and spheres. 
+ * An abstract class for creating models.
  * 
  * @author Emily Huang 
  */
@@ -55,6 +54,21 @@ public abstract class SceneObject {
     protected Model makePlane(GL3 gl, String name, Mat4 m, Shader shader, Material material, String texName) {
         Material textured = material.clone();
         textured.setDiffuseMap(textures.get(texName));
+        return makePlane(gl, name, m, shader, textured);
+    }
+
+    protected Model makePlane(GL3 gl, String name, Mat4 m, Shader shader, Material material, String texName, String specName) {
+        Material textured = material.clone();
+        textured.setDiffuseMap(textures.get(texName));
+        textured.setSpecularMap(textures.get(specName));
+        return makePlane(gl, name, m, shader, textured);
+    }
+
+    protected Model makePlane(GL3 gl, String name, Mat4 m, Shader shader, Material material, String texName, String specName, String emiName) {
+        Material textured = material.clone();
+        textured.setDiffuseMap(textures.get(texName));
+        textured.setSpecularMap(textures.get(specName));
+        textured.setEmissionMap(textures.get("emiName"));
         return makePlane(gl, name, m, shader, textured);
     }
 
