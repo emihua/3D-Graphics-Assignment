@@ -29,6 +29,5 @@ To reset the robot press the 'R' key.
 
 ## Textures
 All textures used in this project have been digitally drawn by myself using Procreate.
-A youtube video for texture creation can be found here:
 
 

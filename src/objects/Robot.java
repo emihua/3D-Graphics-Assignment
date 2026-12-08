@@ -29,16 +29,18 @@ public final class Robot extends SceneObject {
     private static final float EYE_W = 0.6f, EYE_H = 0.77f, EYE_D = 0.15f;
     private static final float EAR_W = 0.35f, EAR_H = 3.2f, EAR_D = 1.1f;
     private static final float STALK_W = 0.1f, STALK_H = 0.27f, SPROUT_R = 0.15f;
+
     private static final float VISOR_Z = HEAD_D * 0.3f;
     private static final float EYE_X = 0.65f; // eyes either side of the middle
     private static final float EYE_Y = 0.05f;
-    private static final float EYE_Z = VISOR_Z + VISOR_D / 2f * 0.74f; // on the visor's surface
+    private static final float EYE_Z = VISOR_Z + VISOR_D / 2f * 0.74f;
     private static final float EYE_TURN = 18f; // eyes angled to follow the visor's curve
     private static final float EYE_TILT = 4f; // to follow visor curve
     private static final float EAR_X = HEAD_W / 2f * 0.8f; // ear hinges at the sides of the head
     private static final float EAR_Y = HEAD_H / 2f * 0.6f; 
     private static final float NECK_Y = BODY_H / 2f * 0.75f; // height of the neck above the body's centre
     private static final float STATUE_X = 25f, STATUE_Z = -7.8f;
+    
     private float lastX = START_X, lastZ = START_Z; // tracking where last position is
 
     private SGNode root;
@@ -49,14 +51,15 @@ public final class Robot extends SceneObject {
     // starting position
     private static final float START_X = -33f, START_Z = 8f, START_HEADING = 90f;
     private float posX = START_X, posZ = START_Z, heading = START_HEADING;
-    private float leanForward = 0f, leanSide = 0f;// whole robot, about the tail
-    private float headForward = 0f, headSide = 0f; // head, about the neck
+    private float leanForward = 0f, leanSide = 0f;// whole robot about the tail
+    private float headForward = 0f, headSide = 0f, headTurn = 0f; // head, about the neck
     private float eyeOffsetX = 0f, eyeOffsetY = 0f;// eyes slide relative to the head
     private float eyeOpen = 1f;
-    private float earDroopL = 160f, earDroopR = 160f; // 0 = straight up, 180 = hanging straight down
+    private float earDroopL = 160f, earDroopR = 160f;
     private float earSwingL = 0f, earSwingR = 0f;
     private float breathXZ = 1f, breathY = 1f; // body breathing scale
     private float tailRoll = 0f;
+
     private boolean awake = false;
     private int stage = 0;
     private double stageStart = 0;
@@ -68,9 +71,9 @@ public final class Robot extends SceneObject {
         Shader texShader   = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_plane.txt");
         Shader plainShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_robot.txt");
 
-        Model body = makeSphere(gl, "robotBody", new Mat4(1), texShader, MaterialConstants.robotMetal, "temp1");
-        Model head = makeSphere(gl, "robotHead", new Mat4(1), texShader, MaterialConstants.robotMetal, "temp1");
-        Model tail = makeSphere(gl, "robotTail", new Mat4(1), texShader, MaterialConstants.robotMetal, "temp1");
+        Model body = makeSphere(gl, "robotBody", new Mat4(1), texShader, MaterialConstants.robotMetal, "robot");
+        Model head = makeSphere(gl, "robotHead", new Mat4(1), texShader, MaterialConstants.robotMetal, "robot");
+        Model tail = makeSphere(gl, "robotTail", new Mat4(1), texShader, MaterialConstants.robotMetal, "tobot");
         Model visor = makeSphere(gl, "robotVisor", new Mat4(1), plainShader, MaterialConstants.robotVisor);
         Model ear = makeSphere(gl, "robotEar", new Mat4(1), plainShader, MaterialConstants.robotMetal);
         Model stalk = makeSphere(gl, "robotStalk", new Mat4(1), plainShader, MaterialConstants.robotMetal);
@@ -92,7 +95,8 @@ public final class Robot extends SceneObject {
         breathe = new SGTransformNode("breathe", new Mat4(1));
         
         SGTransformNode bodyShape = new SGTransformNode("bodyShape",
-            Mat4.multiply(Mat4Transform.rotateAroundY(180), Mat4Transform.scale(BODY_W, BODY_H, BODY_D)));
+            Mat4.multiply(
+                Mat4Transform.rotateAroundY(180), Mat4Transform.scale(BODY_W, BODY_H, BODY_D)));
         neck = new SGTransformNode("neck", Mat4Transform.translate(0f, NECK_Y, 0f));
         headTilt = new SGTransformNode("headTilt", new Mat4(1));
         SGTransformNode headPlace = new SGTransformNode("headPlace",
@@ -204,10 +208,14 @@ public final class Robot extends SceneObject {
         breathe.setTransform(Mat4Transform.scale(breathXZ, breathY, breathXZ));
         neck.setTransform(Mat4Transform.translate(0f, NECK_Y * breathY, 0f));
 
-        headTilt.setTransform(Mat4.multiply(
-            Mat4Transform.rotateAroundX(headForward), Mat4Transform.rotateAroundZ(-headSide)));
+        float headXZ = 1f + (breathXZ - 1f) * 0.6f;
+        float headY  = 1f + (breathY  - 1f) * 0.6f;
+        headTilt.setTransform(Mat4.multiply(Mat4Transform.rotateAroundY(headTurn), Mat4.multiply(
+            Mat4Transform.rotateAroundX(headForward), Mat4.multiply(
+            Mat4Transform.rotateAroundZ(-headSide),
+            Mat4Transform.scale(headXZ, headY, headXZ)))));
 
-        Mat4 eyeSquash = Mat4Transform.scale(1f, eyeOpen, 1f);
+        Mat4 eyeSquash = Mat4Transform.scale(1f, eyeOpen, 1f + Math.abs(eyeOffsetX) * 20f);
         eyeL.setTransform(Mat4.multiply(
             Mat4Transform.translate(-EYE_X + eyeOffsetX, EYE_Y + eyeOffsetY, EYE_Z), eyeSquash));
         eyeR.setTransform(Mat4.multiply(
@@ -217,30 +225,6 @@ public final class Robot extends SceneObject {
         earR.setTransform(Mat4.multiply(Mat4Transform.rotateAroundX(earSwingR), Mat4Transform.rotateAroundZ(-earDroopR)));
 
         root.update();
-    }
-
-    public void setPosition(float x, float z) { 
-        posX = x; posZ = z; applyPose(); 
-    }
-
-    public void setHeading(float degrees) { 
-        heading = degrees; applyPose(); 
-    }
-
-    public void setLean(float forward, float side) { 
-        leanForward = forward; leanSide = side; applyPose(); 
-    }
-
-    public void setHeadTilt(float forward, float side) { 
-        headForward = forward; headSide = side; applyPose(); 
-    }
-
-    public void setEyeOffset(float dx, float dy) {
-        eyeOffsetX = dx; eyeOffsetY = dy; applyPose(); 
-    }
-
-    public void setEars(float droopLeft, float droopRight) {
-        earDroopL = droopLeft; earDroopR = droopRight; applyPose(); 
     }
 
     // Animation methods: 
@@ -297,20 +281,22 @@ public final class Robot extends SceneObject {
                 case 5: animateF(t, time); break;
             }
         }
+        
         float mx = posX - lastX, mz = posZ - lastZ;
-        tailRoll += (float) Math.toDegrees(Math.sqrt(mx * mx + mz * mz) / TAIL_R);
+        tailRoll += (float) Math.toDegrees((float) Math.sqrt(mx * mx + mz * mz) / TAIL_R);
         lastX = posX;
         lastZ = posZ;
+
         applyPose();
     }
 
     // sleeping animation: 
-    private static final float BREATH_SPEED = 1.6f;   // breaths per second (radians per second)
-    private static final float BREATH_WIDEN = 0.04f;  // body gets 6% wider as it breathes in
-    private static final float BREATH_RISE = 0.025f; // and 2.5% taller
-    private static final float SLEEP_HEAD_SIDE = 22f;  // head tilted to one side
-    private static final float SLEEP_HEAD_FWD = 8f;   // and drooping forward a little
-    private static final float SLEEP_HEAD_SWAY = 3f;   // head rocks gently with each breath
+    private static final float BREATH_SPEED     = 1.6f;
+    private static final float BREATH_WIDEN     = 0.04f;
+    private static final float BREATH_RISE      = 0.025f;
+    private static final float SLEEP_HEAD_SIDE  = 20f;
+    private static final float SLEEP_HEAD_FWD   = 8f;
+    private static final float SLEEP_HEAD_SWAY  = 3f;
 
     private void sleeping(double time) {
         float breath = (float) Math.sin(time * BREATH_SPEED);
@@ -348,7 +334,7 @@ public final class Robot extends SceneObject {
             eyeOpen = 0.1f;
         }
 
-        // eye turns on
+        // eyes turn on
         if (t < 0.5) {
             eye.setMaterial(MaterialConstants.robotEyeOff);
         } else if (t < 1.2) {
@@ -360,13 +346,11 @@ public final class Robot extends SceneObject {
             eye.setMaterial(MaterialConstants.robotEye);
         }
 
-        // antenna on
+        // antenna turns on
         boolean antennaLit = t > 3.1 || (t > 2.3 && t < 2.45) || (t > 2.65 && t < 2.8);
         sprout.setMaterial(antennaLit ? MaterialConstants.antennaOn : MaterialConstants.antennaOff);
 
-        if (t > 4.0) {
-            nextStage(time);
-        }
+        if (t > 4.0) nextStage(time);
     }
 
     // B: rolls to the phone and reads the message
@@ -377,28 +361,24 @@ public final class Robot extends SceneObject {
         // the straight line from the start to the phone
         float dx = B_STOP_X - START_X;
         float dz = B_STOP_Z - START_Z;
-        float travelHeading = (float) Math.toDegrees(Math.atan2(dx, dz));
+        float toPhone = (float) Math.toDegrees(Math.atan2(dx, dz));
 
         // face phone
         float turn = (float) (t / 0.3);
         if (turn > 1) turn = 1;
-        heading = START_HEADING + (travelHeading - START_HEADING) * turn;
+        heading = START_HEADING + (toPhone - START_HEADING) * turn;
 
         // roll to phone
-        float roll = (float) ((t - 0.3) / 2.0);
-        if (roll < 0) roll = 0;
-        if (roll > 1) roll = 1;
+        float roll = Math.max(0f, Math.min(1f, (float) ((t - 0.3) / 2.0)));
         posX = START_X + dx * roll;
         posZ = START_Z + dz * roll;
-       
 
         // lean a bit forward while rolling
-        if (t > 0.3 && t < 2.0) {
-            float leanIn = (float) ((t - 0.3) / 0.4);
+        if (t < 2.0) {
+            float leanIn = (float) (t / 0.3);
             if (leanIn > 1) leanIn = 1;
             leanForward = B_LEAN * leanIn;
             headForward = 0f;
-
             earSwingL = 5f * leanIn;
             earSwingR = 5f * leanIn;
         }
@@ -422,7 +402,7 @@ public final class Robot extends SceneObject {
         if (t > 2.2) { // face phone
             float face = (float) ((t - 2.2) / 0.8);
             if (face > 1) face = 1;
-            heading = travelHeading + (B_FACE_PHONE - travelHeading) * face;
+            heading = toPhone + (B_FACE_PHONE - toPhone) * face;
         }
 
         // eyes squint to read message
@@ -459,96 +439,133 @@ public final class Robot extends SceneObject {
     // C: goes to the window and admires the view
     private static final float C_STOP_X = 0f, C_STOP_Z = -8f; // in front of the window
     private static final float C_FACE_WINDOW = 180f;
-    private static final float C_LEAN = 10f;
-    private static final float C_LOOK = 25f;
+    private static final float C_LEAN = 15f;
+    private static final float C_LOOK = 35f;
     private void animateC(double t, double time) {
-        // the straight line from the phone to the window
+        // phone to window
         float dx = C_STOP_X - B_STOP_X;
         float dz = C_STOP_Z - B_STOP_Z;
         float travelHeading = (float) Math.toDegrees(Math.atan2(dx, dz));
 
         // turn away from the phone towards the window (0 - 0.4s)
-        float turn = (float) (t / 0.4);
-        if (turn > 1) turn = 1;
+        float turn = Math.min(1f, (float) (t / 0.4));
         heading = B_FACE_PHONE + (travelHeading - B_FACE_PHONE) * turn;
         headForward = -20f * (1f - turn); // head tilts back down from looking up at the phone
         headSide = 0f;
+        leanSide = 0f;
+        eyeOffsetX = 0f;
 
-        // roll to the window
-        float roll = (float) ((t - 0.4) / 3.0);
-        if (roll < 0) roll = 0;
-        if (roll > 1) roll = 1;
+        // roll to the window (0.4 - 3.4s)
+        float roll = Math.max(0f, Math.min(1f, (float) ((t - 0.4) / 3.0)));
         posX = B_STOP_X + dx * roll;
         posZ = B_STOP_Z + dz * roll;
 
-        // lean forward while rolling, ears trailing back
-        if (t > 0.4 && t < 3.4) {
-            float leanIn = (float) ((t - 0.4) / 0.3);
-            if (leanIn > 1) leanIn = 1;
-            leanForward = C_LEAN * leanIn;
-            earSwingL = 6f * leanIn;
-            earSwingR = 6f * leanIn;
+        // rocks back, then throws himself forward and skips along happily
+        if (t < 3.4) {
+            float leanIn = Math.min(1f, (float) (t / 0.4));
+            float anticipate = -12f * (float) Math.sin(Math.PI * leanIn);
+            leanForward = C_LEAN * leanIn + anticipate;
+            earSwingL = 8f * leanIn;
+            earSwingR = 8f * leanIn;
+            if (roll > 0 && roll < 1) {
+                float skip = Math.abs((float) Math.sin((t - 0.4) * 10));
+                breathY += 0.06f * skip;
+                breathXZ -= 0.03f * skip;
+            }
         }
 
-        // brakes
+        // brakes (3.4 - 4.6s)
         if (t >= 3.4) {
-            float brake = (float) ((t - 3.4) / 1.2);
-            if (brake > 1) brake = 1;
+            float brake = Math.min(1f, (float) ((t - 3.4) / 1.2));
             leanForward = C_LEAN * (float) Math.cos(Math.PI * 2.0 * brake) * (1f - brake);
-            float earRock = 10f * (float) Math.cos(Math.PI * 2.0 * brake) * (1f - brake);
+            float earRock = 14f * (float) Math.cos(Math.PI * 2.0 * brake) * (1f - brake);
             earSwingL = earRock;
             earSwingR = earRock;
         }
 
-        // turn to face the window
+        // turn to window (3.6 - 4.2s)
         if (t > 3.6) {
-            float face = (float) ((t - 3.6) / 0.6);
-            if (face > 1) face = 1;
+            float face = Math.min(1f, (float) ((t - 3.6) / 0.6));
             heading = travelHeading + (C_FACE_WINDOW - travelHeading) * face;
         }
 
-        // admire view
-        if (t > 4.4) {
-            // eyes widen and ears perk up (3.4 - 3.8s), then go back to normal (6.6 - 7.0s)
-            float wow = (float) ((t - 4.4) / 0.4);
-            if (wow > 1) wow = 1;
-            float calm = (float) ((t - 6.6) / 0.4);
-            if (calm < 0) calm = 0;
-            if (calm > 1) calm = 1;
+        if (t < 4.4) {
+            float toWindow = (float) Math.toDegrees(Math.atan2(0f - posX, -15f - posZ));
+            headTurn = toWindow - heading;
+            if (headTurn > 180) headTurn -= 360;
+            if (headTurn < -180) headTurn += 360;
+            headTurn *= turn;
+        } else {
+            headTurn = 0f;
+        }
+
+        if (t > 4.4) { // admire view
+            // squash and stretch
+            float g = Math.min(1f, (float) ((t - 4.4) / 0.6));
+            float spring = (float) (Math.sin(g * Math.PI * 3) * (1 - g));
+            breathY += 0.15f * spring;
+            breathXZ -= 0.07f * spring;
+
+            // wowed by view
+            float wow = Math.min(1f, (float) ((t - 4.4) / 0.3));
+            float calm = Math.max(0f, Math.min(1f, (float) ((t - 8.8) / 0.4)));
             float amazed = wow * (1f - calm);
+            eyeOpen = 1f + 0.6f * amazed;
+            headForward = -15f * amazed;
 
-            eyeOpen = 1f + 0.3f * amazed;
-            earDroopL = 160f - 40f * amazed;
-            earDroopR = 160f - 40f * amazed;
-            headForward = -8f * amazed;
-            sprout.setMaterial(amazed > 0.5f ? MaterialConstants.antennaGreen : MaterialConstants.antennaOn);
+            // ears flapping
+            float flap = 25f * (float) Math.sin(t * 18) * amazed;
+            earDroopL = 160f - 100f * amazed + flap;
+            earDroopR = 160f - 100f * amazed + flap;
 
+            // antenna twinkles green
+            boolean twinkle = ((int) (t * 6)) % 2 == 0;
+            sprout.setMaterial(amazed > 0.5f && twinkle ? MaterialConstants.antennaGreen : MaterialConstants.antennaOn);
+
+            // looks left and right
             float look = 0f;
-            if (t > 4.8 && t < 5.2) {
-                look = -C_LOOK * (float) ((t - 4.8) / 0.4);
-            } else if (t >= 5.2 && t < 5.8) {
+            if (t > 4.8 && t < 5.4) {
+                look = -C_LOOK * (float) ((t - 4.8) / 0.6);
+            } else if (t >= 5.4 && t < 6.4) {
                 look = -C_LOOK;
-            } else if (t >= 5.8 && t < 6.4) {
-                look = -C_LOOK + 2f * C_LOOK * (float) ((t - 5.8) / 0.6);
-            } else if (t >= 6.4 && t < 6.8) {
+            } else if (t >= 6.4 && t < 7.2) {
+                look = -C_LOOK + 2f * C_LOOK * (float) ((t - 6.4) / 0.8);
+            } else if (t >= 7.2 && t < 8.2) {
                 look = C_LOOK;
-            } else if (t >= 6.8 && t < 7.6) {
-                look = C_LOOK * (1f - (float) ((t - 6.8) / 0.8));
+            } else if (t >= 8.2 && t < 9.0) {
+                look = C_LOOK * (1f - (float) ((t - 8.2) / 0.8));
             }
             heading = C_FACE_WINDOW + look;
+            eyeOffsetX = look / C_LOOK * 0.15f;
+            headSide = look * 0.4f;
+            leanSide = look * 0.2f;
 
-            if (t > 4.8 && t < 7.6) {
+            // bounce while looking
+            if (t > 4.8 && t < 9.0) {
                 float bounce = Math.abs((float) Math.sin((t - 4.8) * 7.0));
-                breathY += 0.04f * bounce;
-                breathXZ -= 0.02f * bounce;
+                breathY += 0.08f * bounce;
+                breathXZ -= 0.04f * bounce;
+                leanSide += 4f * (float) Math.sin((t - 4.8) * 14.0);
+            }
+
+            // sighing afterwards
+            if (t > 9.2) {
+                float s = Math.min(1f, (float) ((t - 9.2) / 0.6));
+                float sigh = (float) Math.sin(Math.PI * s);
+                breathY *= 1f - 0.08f * sigh;
+                headForward += 6f * sigh;
+                eyeOpen = 1f - 0.5f * sigh;
             }
         }
 
-        if (t > 8.5) {
+        if (t > 10.0) {
             eyeOpen = 1f;
             earDroopL = 160f;
             earDroopR = 160f;
             headForward = 0f;
+            headSide = 0f;
+            leanSide = 0f;
+            eyeOffsetX = 0f;
             sprout.setMaterial(MaterialConstants.antennaOn);
             nextStage(time);
         }
@@ -606,8 +623,6 @@ public final class Robot extends SceneObject {
             if (fear > 1) fear = 1;
             breathY *= 1f - 0.12f * fear;
             breathXZ *= 1f + 0.06f * fear;
-            earDroopL = 160f + 15f * fear;
-            earDroopR = 160f + 15f * fear;
             leanForward = -6f * fear;
             headSide = 10f * fear;
             headForward = 6f * fear;
@@ -628,49 +643,47 @@ public final class Robot extends SceneObject {
         float dz = E_STOP_Z - D_STOP_Z;
         float travelHeading = (float) Math.toDegrees(Math.atan2(dx, dz));
 
-        // turns towards the front of the statue (0 - 0.4s)
-        float turn = (float) (t / 0.4);
-        if (turn > 1) turn = 1;
+        // body turns towards the front of the statue (0 - 0.4s)
+        float turn = Math.min(1f, (float) (t / 0.4));
         heading = faceStatue + (travelHeading - faceStatue) * turn;
 
-        // creeps forward slowly (0.4 - 3.4s)
-        float s = (float) ((t - 0.4) / 6.0);
-        if (s < 0) s = 0;
-        if (s > 1) s = 1;
+        // creeps forward slowly in nervous shuffles (0.4 - 6.4s)
+        float s = Math.max(0f, Math.min(1f, (float) ((t - 0.4) / 6.0)));
         float roll = s - (float) (Math.sin(Math.PI * 2.0 * 4 * s) / (Math.PI * 2.0 * 4)); // stop-start
         posX = D_STOP_X + dx * roll;
         posZ = D_STOP_Z + dz * roll;
 
-        // turns to face the statue as he arrives (2.6 - 3.1s)
+        // body turns to face the statue as he arrives (5.6 - 6.2s)
         if (t > 5.6) {
-            float face = (float) ((t - 5.6) / 0.6);
-            if (face > 1) face = 1;
+            float face = Math.min(1f, (float) ((t - 5.6) / 0.6));
             heading = travelHeading + (E_FACE_STATUE - travelHeading) * face;
         }
 
-        // still crouched and nervous from D, trembling a little
-        float tremble = 1.5f * (float) Math.sin(t * 30);
-        breathY *= 0.88f;
-        breathXZ *= 1.06f;
-        earDroopL = 175f;
-        earDroopR = 175f;
-        leanForward = -6f;
-        headSide = 10f + tremble;
+        // head keeps watching the statue the whole time
+        float toStatue = (float) Math.toDegrees(Math.atan2(STATUE_X - posX, STATUE_Z - posZ));
+        headTurn = toStatue - heading;
+        if (headTurn > 180) headTurn -= 360;
+        if (headTurn < -180) headTurn += 360;
+
+        float crouch = 1f - Math.min(1f, (float) (t / 0.5));
+        breathY *= 1f - 0.12f * crouch;
+        breathXZ *= 1f + 0.06f * crouch;
+        leanForward = -6f * crouch + 5f * (1f - crouch);
         headForward = 6f;
+        headSide = 10f * crouch + 12f * (1f - crouch) * (float) Math.sin(t * 1.5);
         eyeOpen = 1.15f;
 
-        // statue's face changes at ~3.1s (within 7), he jumps 0.2s later
+        // statue's face changes as he arrives, he jumps 0.2s later
         if (t > 6.6) {
-            float jump = (float) ((t - 6.6) / 0.15);
-            if (jump > 1) jump = 1;
+            float jump = Math.min(1f, (float) ((t - 6.6) / 0.15));
             breathY *= 1f + 0.45f * jump;
             breathXZ *= 1f - 0.15f * jump;
             eyeOpen = 1.15f + 0.35f * jump;
-            earDroopL = 175f - 155f * jump;
-            earDroopR = 175f - 155f * jump;
-            leanForward = -6f - 12f * jump;
+            earDroopL = 160f - 140f * jump;
+            earDroopR = 160f - 140f * jump;
+            leanForward = 5f - 23f * jump;
             headForward = 6f - 18f * jump;
-            headSide = (10f + tremble) * (1f - jump);
+            headSide *= 1f - jump;
 
             boolean flash = ((int) (t * 10)) % 2 == 0;
             sprout.setMaterial(flash ? MaterialConstants.antennaRed : MaterialConstants.antennaOff);
@@ -680,7 +693,6 @@ public final class Robot extends SceneObject {
             nextStage(time);
         }
     }
-
     // F: hurries to the back of area 3 then reappears at A
     private static final float F_STOP_X = 28f, F_STOP_Z = 10f;
     private void animateF(double t, double time) {
@@ -705,16 +717,15 @@ public final class Robot extends SceneObject {
         posZ = E_STOP_Z + dz * run;
 
         // throws himself forward, ears flat back
-        float lunge = (float) (t / 0.25);
-        if (lunge > 1) lunge = 1;
-        leanForward = -18f + 40f * lunge;
-        headForward = -12f;
+        float lunge = Math.min(1f, (float) (t / 0.25));
+        leanForward = -18f - 10f * lunge;
+        headForward = 12f * lunge;
         headSide = 0f;
         eyeOpen = 1.5f;
-        earDroopL = 20f;
-        earDroopR = 20f;
-        earSwingL = 35f * lunge;
-        earSwingR = 35f * lunge;
+        earDroopL = 35f;
+        earDroopR = 35f;
+        earSwingL = -35f * lunge;
+        earSwingR = -35f * lunge;
 
         // stays stretched and hops while running
         float hop = run < 1 ? Math.abs((float) Math.sin(t * 16)) : 0f;
@@ -724,8 +735,7 @@ public final class Robot extends SceneObject {
         boolean flash = ((int) (t * 10)) % 2 == 0;
         sprout.setMaterial(flash ? MaterialConstants.antennaRed : MaterialConstants.antennaOff);
 
-        // pauses at the back, then disappears and goes back to A
-        if (t > 2.0) {
+        if (t > 3.5) { // pause before return
             earSwingL = 0f;
             earSwingR = 0f;
             nextStage(time);

@@ -50,10 +50,8 @@ public class MyKeyboardInput extends KeyAdapter {
         }
 
         if (keyCode == KeyEvent.VK_R) {
-            if (robotStart) {
-                robotReset = true;
-                return;
-            }
+            robotReset = true;
+            return;
         }
 
         if (keyCode == KeyEvent.VK_O) {

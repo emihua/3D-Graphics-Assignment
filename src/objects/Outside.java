@@ -10,8 +10,6 @@ import com.jogamp.opengl.*;
 /**
  * 
  * Outside scene from the window.
- * To give an illustion of daytime, everything here has full ambient and 
- * diffuse, so they are always bright, even when the world light is turned off.
  * 
  * @author Emily Huang
  */
