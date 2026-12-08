@@ -15,7 +15,6 @@ import com.jogamp.opengl.*;
 
 public final class Phone extends SceneObject{
 
-    private Model screen;
     private ArrayList<Model> parts = new ArrayList<>();
     
     private boolean showingMessage = false;
@@ -44,18 +43,17 @@ public final class Phone extends SceneObject{
         Shader frontShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_standard_dse.txt");
 
         float frameZ = BACK_DEPTH + FRAME_DEPTH / 2;
-        float planeZ = BACK_DEPTH + 0.01f;
         float topY   =  PHONE_HEIGHT / 2 - BORDER / 2;
         float sideX  =  PHONE_WIDTH / 2 - BORDER / 2;
 
-        parts.add(makeCube(
+        // phone parts
+        parts.add(makeCube( 
             gl, "phoneBack",
             Mat4.multiply(modelMatrix, Mat4.multiply(
                 Mat4Transform.translate(0, 0, BACK_DEPTH / 2),
                 Mat4Transform.scale(PHONE_WIDTH, PHONE_HEIGHT, BACK_DEPTH)
             )),
-            shader, MaterialConstants.phonePlastic
-        )); 
+            shader, MaterialConstants.phonePlastic)); 
         parts.add(makeCube(gl, "phoneTop",
             Mat4.multiply(modelMatrix, Mat4.multiply(
                 Mat4Transform.translate(0, topY, frameZ),
@@ -76,13 +74,15 @@ public final class Phone extends SceneObject{
                 Mat4Transform.translate(sideX, 0, frameZ),
                 Mat4Transform.scale(BORDER, INNER_HEIGHT, FRAME_DEPTH))),
             shader, MaterialConstants.phonePlastic));
-
+        
+        // phone stand
         parts.add(makeCube(gl, "phoneStand",
             Mat4.multiply(modelMatrix, Mat4.multiply(
                 Mat4Transform.translate(0, -PHONE_HEIGHT / 2 - STAND_HEIGHT / 2, BACK_DEPTH / 2),
                 Mat4Transform.scale(STAND_WIDTH, STAND_HEIGHT, STAND_DEPTH))),
             shader, MaterialConstants.phoneStand));
-
+        
+        // phone screen and buttons
         front = makePlane(gl, "phoneFront",
             Mat4.multiply(modelMatrix, Mat4.multiply(
                 Mat4Transform.translate(0, 0, BACK_DEPTH + 0.01f),
@@ -90,16 +90,19 @@ public final class Phone extends SceneObject{
                     Mat4Transform.scale(INNER_WIDTH, 1f, INNER_HEIGHT)))),
             frontShader, MaterialConstants.phoneScreen, "phone", "phone_specular", "phone_emission");
         parts.add(front);
-
+        
+        // for change when robot is near
         homeScreen = front.getMaterial();
         messageScreen = MaterialConstants.phoneScreen.clone();
         messageScreen.setEmissionMap(textures.get("temp"));
+
+        System.out.println("emission map: " + front.getMaterial().getEmissionMap());
     }
 
     public void setRobotNear(boolean near) {
         if (near != showingMessage) {
             showingMessage = near;
-            screen.setMaterial(near ? messageScreen : homeScreen);
+            front.getMaterial().setEmissionMap(textures.get(near ? "phone_emission" : "phone_message_emission"));
         }
     }
 

@@ -68,7 +68,7 @@ public abstract class SceneObject {
         Material textured = material.clone();
         textured.setDiffuseMap(textures.get(texName));
         textured.setSpecularMap(textures.get(specName));
-        textured.setEmissionMap(textures.get("emiName"));
+        textured.setEmissionMap(textures.get(emiName));
         return makePlane(gl, name, m, shader, textured);
     }
 

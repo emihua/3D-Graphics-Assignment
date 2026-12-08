@@ -158,7 +158,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         textures.add(gl, "temp1", "assets/textures/temp1.jpg");
         // area 1: phone screen, phone body, wood floor tile
         textures.add(gl, "phone", "assets/textures/phone.png");
-        textures.add(gl, "phone_diffuse", "assets/textures/phone_diffuse.png");
+        textures.add(gl, "phone_specular", "assets/textures/phone_specular.png");
         textures.add(gl, "phone_emission", "assets/textures/phone_emission.png");
         textures.add(gl, "wood", "assets/textures/wood.png");
         textures.add(gl, "wood_specular", "assets/textures/wood_specular.png");

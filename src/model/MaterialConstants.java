@@ -122,7 +122,8 @@ public class MaterialConstants {
     public static final Material phoneScreen = new Material(
         new Vec3(1f, 1f, 1f), 
         new Vec3(1f, 1f, 1f), 
-        new Vec3(0.4f, 0.4f, 0.4f), 
+        new Vec3(0.7f, 0.7f, 0.7f),
+        new Vec3(1f, 1f, 1f), 
         64f
     );
 
