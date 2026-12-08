@@ -46,8 +46,6 @@ public class Statue extends SceneObject{
     private Vec3 position;
     private Light spot;
 
-
-
     public Statue(GL3 gl, Light light, Camera camera, TextureLibrary textures, Vec3 position) {
         super(light, camera, textures);
         this.position = position;
@@ -56,14 +54,13 @@ public class Statue extends SceneObject{
         Shader texShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_plane.txt");
         Shader plainShader = new Shader(gl, "assets/shaders/vs_cube_01.txt", "assets/shaders/fs_cube_01.txt");
 
-        // Body with two faces: default and a different face when the robot is near
-        body = makeSphere(
+        body = makeSphere( // default face
             gl, "statueBody", 
             new Mat4(1), 
             texShader, MaterialConstants.plainDull, "stone_face"
         );
         normalFace = body.getMaterial();
-
+        // Different face when robot near
         nearFace = MaterialConstants.plainDull.clone();
         nearFace.setDiffuseMap(textures.get("stone_face_change"));
 
@@ -83,12 +80,10 @@ public class Statue extends SceneObject{
             gl, "bulb", new Mat4(1), bulbShader, bulbMat
         );
 
-        // Nodes:
         root = new SGNameNode("statue");
         SGTransformNode place = new SGTransformNode(
             "place", Mat4Transform.translate(position)
         );
-
         squash = new SGTransformNode("squash", new Mat4(1));
         
         SGTransformNode bodyShape = new SGTransformNode("bodyShape",
@@ -152,7 +147,7 @@ public class Statue extends SceneObject{
         if (scare > 1) scare = 1;
         if (scare < 0) scare = 0;
 
-        // squash down, lean towards the robot, and shake
+        // Squash down, lean towards the robot, and shake
         float sy = 1f - 0.55f * scare;
         float lean = 10f * scare;
         float shake = 3f * scare * (float) Math.sin(t * 45);
@@ -175,7 +170,7 @@ public class Statue extends SceneObject{
                 spot.setBrightness(0f);
             }
 
-            // follow the bulb as the statue squashes and leans
+            // Follow the bulb 
             float bulbY = lampY + STALK_H;
             float bulbLean = (float) Math.toRadians(lean);
             spot.setPosition(new Vec3(
@@ -208,19 +203,11 @@ public class Statue extends SceneObject{
         root.draw(gl);
     }
 
-    public void setSpotLight(Light spot) {
-        this.spot = spot;
-    }
+    public void setSpotLight(Light spot) { this.spot = spot; }
 
-    public void toggleSpot() {
-        spotOn = !spotOn;
-    }
+    public void toggleSpot() { spotOn = !spotOn; }
 
-    public void setSpotOn(boolean on) {
-        spotOn = on;
-    }
+    public void setSpotOn(boolean on) { spotOn = on; }
 
-    public boolean isSpotOn() {
-        return spotOn;
-    }
+    public boolean isSpotOn() { return spotOn; }
 }

@@ -127,7 +127,5 @@ public final class Walls extends SceneObject {
         ));
     }
 
-    public void render(GL3 gl) {
-        for (Model w: walls) w.render(gl);
-    }
+    public void render(GL3 gl) { for (Model w: walls) w.render(gl); }
 }

@@ -293,6 +293,11 @@ public final class Robot extends SceneObject {
     }
 
     public void update(double time) {
+        if (MyKeyboardInput.robotPaused && awake) {
+            stageStart += time - lastTime;
+            lastTime = time;
+            return;
+        }
         lastTime = time;
 
         if (!awake) {
@@ -356,8 +361,7 @@ public final class Robot extends SceneObject {
             eyeOpen = 0.1f;
         }
 
-        // eyes turn on
-        if (t < 0.5) { 
+        if (t < 0.5) { // eyes turn on
             eye.setMaterial(MaterialConstants.robotEyeOff); 
         } else if (t < 1.2) { 
             boolean flick = ((int) (t * 12)) % 3 != 0;
