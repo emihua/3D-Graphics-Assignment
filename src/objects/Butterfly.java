@@ -63,23 +63,22 @@ public final class Butterfly extends SceneObject {
             Mat4Transform.translate(WING_W / 2f, 0, 0),
             Mat4Transform.scale(-WING_W, 1f, WING_H)
         );
-
-                            
-        butterfly = new SGNameNode("butterfly");
-        flight = new SGTransformNode("flight", new Mat4(1));
-        leftHinge  = new SGTransformNode("leftHinge", new Mat4(1));
-        rightHinge = new SGTransformNode("rightHinge", new Mat4(1));
+           
+        butterfly   = new SGNameNode("butterfly");
+        flight      = new SGTransformNode("flight", new Mat4(1));
+        leftHinge   = new SGTransformNode("leftHinge", new Mat4(1));
+        rightHinge  = new SGTransformNode("rightHinge", new Mat4(1));
 
         SGTransformNode leftWingPlace  = new SGTransformNode("leftWingPlace", leftPlace);
         SGTransformNode rightWingPlace = new SGTransformNode("rightWingPlace", rightPlace);
 
         butterfly.addChild(flight);
-        flight.addChild(leftHinge);
-        leftHinge.addChild(leftWingPlace);
-        leftWingPlace.addChild(new SGModelNode("leftWingShape", leftWing));
-        flight.addChild(rightHinge);
-        rightHinge.addChild(rightWingPlace);
-        rightWingPlace.addChild(new SGModelNode("rightWingShape", rightWing));
+            flight.addChild(leftHinge);
+                leftHinge.addChild(leftWingPlace);
+                    leftWingPlace.addChild(new SGModelNode("leftWingShape", leftWing));
+            flight.addChild(rightHinge);
+                rightHinge.addChild(rightWingPlace);
+                    rightWingPlace.addChild(new SGModelNode("rightWingShape", rightWing));
 
         butterfly.update();
     }
@@ -106,7 +105,7 @@ public final class Butterfly extends SceneObject {
 
         // flap wings
         float flap = 30f + 40f * (float) Math.sin(t * 14f + offset);
-        leftHinge.setTransform(Mat4Transform.rotateAroundZ(-flap));   // negative lifts the left wing
+        leftHinge.setTransform(Mat4Transform.rotateAroundZ(-flap));
         rightHinge.setTransform(Mat4Transform.rotateAroundZ(flap));
 
         butterfly.update();
