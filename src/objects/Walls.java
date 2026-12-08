@@ -94,6 +94,37 @@ public final class Walls extends SceneObject {
             ), 
             texturedWallShader, MaterialConstants.plainDull, "wall1"
         ));
+
+        // ceiling panels
+        float areaW = 25f;
+        float ceilingY = WALL_HEIGHT + THICKNESS / 2f;
+
+        walls.add(makeCube( // area 1 ceiling, cream
+            gl, "ceilingLeft",
+            Mat4.multiply(
+                Mat4Transform.translate(-areaW, ceilingY, 0),
+                Mat4Transform.scale(areaW, THICKNESS, ROOM_DEPTH)
+            ),
+            wallShader, MaterialConstants.creamCeiling
+        ));
+
+        walls.add(makeCube( // area 2 ceiling, light brown
+            gl, "ceilingMiddle",
+            Mat4.multiply(
+                Mat4Transform.translate(0, ceilingY, 0),
+                Mat4Transform.scale(areaW, THICKNESS, ROOM_DEPTH)
+            ),
+            wallShader, MaterialConstants.lightBrownCeiling
+        ));
+
+        walls.add(makeCube( // area 3 ceiling, dark brown
+            gl, "ceilingRight",
+            Mat4.multiply(
+                Mat4Transform.translate(areaW, ceilingY, 0),
+                Mat4Transform.scale(areaW, THICKNESS, ROOM_DEPTH)
+            ),
+            wallShader, MaterialConstants.darkBrownCeiling
+        ));
     }
 
     public void render(GL3 gl) {

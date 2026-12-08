@@ -9,8 +9,8 @@ import com.jogamp.opengl.*;
  * 
  * Butterfly scene graph to be used in the outside scene. 
  * Each butterfy is made of 2 planes. 
- * They fly in different sized circles around the statue at varying speeds, height and direction.
- * This is to make it seem more natural. 
+ * They fly in different sized circles around the statue at varying speeds, 
+ * height and direction to make it seem more natural.
  * 
  * @author Emily Huang
  */
@@ -30,7 +30,6 @@ public final class Butterfly extends SceneObject {
     private float direction; 
 
     public Butterfly(GL3 gl, Light light, Camera camera, TextureLibrary textures, Shader shader, String texName, Vec3 centre, float pathRadius, float pathHeight) {
-        
         super(light, camera, textures);
 
         this.centre = centre;
@@ -38,20 +37,22 @@ public final class Butterfly extends SceneObject {
         this.pathHeight = pathHeight;
         this.flightSpeed = 0.3f + (float) (Math.random() * 0.4);
         this.offset = (float) (Math.random() * 7);
+        
         if (Math.random() > 0.5f) {
             this.direction = 1f;
         } else {
             this.direction = -1f;
         }
 
-        Material mat = MaterialConstants.butterflyWings;
-        mat.setDiffuseMap(textures.get("butterfly"));
-
         Model leftWing = makePlane(
-            gl, "leftWing",  new Mat4(1), shader, mat
+            gl, "leftWing",  
+            new Mat4(1), shader, 
+            MaterialConstants.plainDull, "butterfly"
         );
         Model rightWing = makePlane(
-            gl, "rightWing", new Mat4(1), shader, mat
+            gl, "rightWing", 
+            new Mat4(1), shader, 
+            MaterialConstants.plainDull, "butterfly"
         );
 
         Mat4 leftPlace = Mat4.multiply(

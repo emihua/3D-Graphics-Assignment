@@ -194,7 +194,7 @@ public class Robbie_GLEventListener implements GLEventListener {
         textures.add(gl, "out_vines", "assets/textures/outsidevines.png");
 
         light = new Light(gl, camera);
-        light.setPosition(new Vec3(0f, 25f, 5f));
+        light.setPosition(new Vec3(0f, 24.8f, 5f));
 
         spotLight = new Light(gl, camera);
         spotLight.setMaterial(MaterialConstants.spotLight);
@@ -220,10 +220,8 @@ public class Robbie_GLEventListener implements GLEventListener {
         );
 
         areaTwo = new AreaTwo(gl, light, camera, textures);
-
         areaThree = new AreaThree(gl, light, camera, textures);
         areaThree.setSpotLight(spotLight);
-
         robbie = new Robot(gl, light, camera, textures);
     }
 

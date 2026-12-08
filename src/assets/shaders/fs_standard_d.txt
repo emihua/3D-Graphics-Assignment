@@ -1,5 +1,7 @@
 #version 330 core
 
+// taken from tutorial materials
+
 in vec3 aPos;
 in vec3 aNormal;
 in vec2 aTexCoord;

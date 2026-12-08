@@ -1,5 +1,7 @@
 #version 330 core
 
+// taken from tutorial materials
+
 layout (location = 0) in vec3 position;
 
 uniform mat4 mvpMatrix;

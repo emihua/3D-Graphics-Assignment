@@ -1,5 +1,7 @@
 #version 330 core
 
+// taken from tutorial materials
+
 in vec3 aPos;
 in vec3 aNormal;
 in vec2 aTexCoord;
@@ -47,6 +49,7 @@ void main() {
   float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
   vec3 specular = light.specular * spec * material.specular * texture(specular_texture, aTexCoord).rgb;
 
+  // emission
   vec3 emission = texture(emission_texture, aTexCoord).rgb;
 
   fragColor = vec4(ambient + diffuse + specular + emission, 1.0);
