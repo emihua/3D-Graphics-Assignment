@@ -22,7 +22,7 @@ public final class Butterfly extends SceneObject {
     private SGNode butterfly;
     private SGTransformNode flight, leftHinge, rightHinge; 
 
-    private Vec3 centre; // where the butterfly is circling     
+    private Vec3 centre; 
     private float pathRadius;      
     private float pathHeight;       
     private float flightSpeed;       

@@ -94,15 +94,13 @@ public final class Phone extends SceneObject{
         // for change when robot is near
         homeScreen = front.getMaterial();
         messageScreen = MaterialConstants.phoneScreen.clone();
-        messageScreen.setEmissionMap(textures.get("temp"));
-
-        System.out.println("emission map: " + front.getMaterial().getEmissionMap());
+        messageScreen.setEmissionMap(textures.get("phone_message_emission"));
     }
 
     public void setRobotNear(boolean near) {
         if (near != showingMessage) {
             showingMessage = near;
-            front.getMaterial().setEmissionMap(textures.get(near ? "phone_emission" : "phone_message_emission"));
+            front.getMaterial().setEmissionMap(textures.get(near ? "phone_message_emission" : "phone_emission"));
         }
     }
 

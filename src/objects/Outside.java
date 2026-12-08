@@ -104,7 +104,7 @@ public final class Outside extends SceneObject{
             gl, "lightGrass2", "back_grass1",
             30f, 8f, 12f, 0f
         );
-        addLayer( // bushes behind statue
+        addLayer(
             gl, "bushes", "bushes", 
             30f, 10f, 16.5f, 0f
         );
