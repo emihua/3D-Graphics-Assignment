@@ -17,6 +17,7 @@ import com.jogamp.opengl.*;
  * - D: Robbie rolls towards area 3
  * - E: Robbie interacts with the statue, the statue reacts to Robbie and he becomes scared 
  * - F: Robbie quickly rolls to the back of area 3, then reappears back in area 1 with idle state.
+ * Animations are done by changing Euler angles on the scene graph transform nodes. 
  * 
  * @author Emily Huang
  */

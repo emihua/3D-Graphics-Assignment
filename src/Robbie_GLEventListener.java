@@ -180,6 +180,11 @@ public class Robbie_GLEventListener implements GLEventListener {
         textures.add(gl, "stone_face", "assets/textures/stone_face.png");
         textures.add(gl, "stone_face_change", "assets/textures/stone_face_change.png");
 
+        // robot: head, body, tail
+        textures.add(gl, "robot_head", "assets/textures/robot_head.png");
+        textures.add(gl, "robot_body", "assets/textures/robot_body.png");
+        textures.add(gl, "robot_tail", "assets/textures/robot_tail.png");
+
         // outside: layers of trees, bushes, grass, vines, statue
         textures.add(gl, "out_wall", "assets/textures/outwall.png");
         textures.add(gl, "out_sky", "assets/textures/outsky.png");
